@@ -39,7 +39,7 @@ NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 SONG_MIN, SONG_MAX = 60.0, 1500.0          # seconds: shorter is not a song, longer is a mix
 JINGLE_MIN, JINGLE_MAX = 2.0, 25.0         # unnamed short streams of a station are used as jingles
 MIN_SONGS = 5                              # a station needs at least this many songs to be listed
-INDEX_VERSION = 14
+INDEX_VERSION = 15
 
 BG, PANEL, CARD, CARD_SEL, FG, DIM, ACCENT = "#14161c", "#1c1f27", "#232733", "#2f3550", "#eceef4", "#8b91a3", "#ff5a36"
 
@@ -463,12 +463,14 @@ def make_index(rpf, pool, get_songs, status=None, progress=None):
     stations = build_stations(items, found, cfg_names, unnamed)
     fill_unnamed(stations, unnamed, songs, found)
     stations.update(build_mixes(items, found, songs))
-    for name, st in gamedata.build(items, game, songs, matched, cfg_names, rules).items():
+    built = gamedata.build(items, game, songs, matched, cfg_names, rules)
+    theirs = {_tkey(j) for st in built.values() for j in st["jingles"]}     # jingles the config gives to a station
+    for name, st in built.items():
         if not news:
             st.pop("news", None)
         if not st["jingles"] and "rules" not in st and name in stations:  # a bare playlist: keep the jingles found for it
             songs_ = {_tkey(x) for x in st["songs"]}
-            st["jingles"] = [j for j in stations[name]["jingles"] if _tkey(j) not in songs_]
+            st["jingles"] = [j for j in stations[name]["jingles"] if _tkey(j) not in songs_ | theirs]
         stations[name] = st                                       # replaces the guessed station of the same name
     for name, st in stations.items():
         for tr_ in st["songs"]:                                   # "Six Four Five" -> "6:45" with its artist

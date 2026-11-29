@@ -144,7 +144,7 @@ Stand der aktuellen Version: **34 Sender**, rund 69,9 Stunden Programm (ohne Jin
 | VYB | 1 DJ-Set | 0 | – | – | – | 45 Min. |
 | The Wipe Talk Radio | 28 Sendungsteile | 54 | – | 114 | – | 155 Min. |
 | WKTT Talk Radio | 20 Sendungsteile | 37 | – | 81 | – | 73 Min. |
-| Worldwide FM | 40 Songs | 37 | – | – | – | 189 Min. |
+| Worldwide FM | 40 Songs | 0 | – | – | – | 189 Min. |
 | Worldwide FM (Mix) | 1 Mix | 0 | – | – | – | 121 Min. |
 | Clubmixes | 1 Club-Mix | 0 | – | – | – | 61 Min. |
 

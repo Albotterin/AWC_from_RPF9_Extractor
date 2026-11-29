@@ -144,7 +144,7 @@ As of the current version: **34 stations**, about 69.9 hours of programme (witho
 | VYB | 1 DJ set | 0 | – | – | – | 45 min |
 | The Wipe Talk Radio | 28 show parts | 54 | – | 114 | – | 155 min |
 | WKTT Talk Radio | 20 show parts | 37 | – | 81 | – | 73 min |
-| Worldwide FM | 40 songs | 37 | – | – | – | 189 min |
+| Worldwide FM | 40 songs | 0 | – | – | – | 189 min |
 | Worldwide FM (Mix) | 1 mix | 0 | – | – | – | 121 min |
 | Clubmixes | 1 club mix | 0 | – | – | – | 61 min |
 
