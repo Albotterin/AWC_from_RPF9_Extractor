@@ -18,7 +18,7 @@ Das Repository enthält den Quellcode und die Dokumentation von drei Programmen:
 
 | Programm | Was es tut |
 |---|---|
-| AWC Audio Extractor (PC) | findet die Audio-Container in einem Archiv, das du auswählst, spielt sie ab und kann sie in Audiodateien kopieren |
+| AWC Audio Extractor (PC) | findet die Audio-Container in einem Archiv, das du auswählst, spielt sie ab und kann sie in Audiodateien kopieren; außerdem kann er andere Dateien, die unverschlüsselt in einem Archiv liegen, auflisten und speichern |
 | AWC Radio (PC) | spielt die Radiosender deiner Dateien als Live-Programm und schreibt Sender- und Podcast-Packs für dein Handy |
 | AWC-Radio-App (Android) | spielt diese Packs ab, mit Radiowecker |
 
@@ -45,6 +45,8 @@ Zwei Dinge werden hier offen benannt:
 
 * Die Programme lesen nur Daten, die **unverschlüsselt** gespeichert sind: Audio-Container, die durch Durchsuchen
   gefunden werden, sowie Konfigurations-, Text- und Texturdaten in gewöhnlicher, offen dokumentierter Kompression (zlib).
+* Das Archiv-Fenster des Extractors listet auf, was auf diese Weise sonst noch in einem Archiv liegt (zlib-Dateien,
+  Videos, verschachtelte Archive), und kann es speichern, verändert nur durch das Entpacken der zlib-Kompression.
 * Teile des Archivs, die verschlüsselt oder verschleiert erscheinen, etwa sein Inhaltsverzeichnis, werden **nicht
   gelesen**.
 * Das Repository enthält **keine Schlüssel** und keinen Code, um sie zu beschaffen, abzuleiten oder anzuwenden.

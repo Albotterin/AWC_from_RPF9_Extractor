@@ -40,3 +40,8 @@ __pycache__/
 **/android/keys/
 **/android/build/
 **/android/test/build/
+
+# --- Local assistant settings and notes ---
+.claude/
+.claude-memory/
+.claude-sessions/

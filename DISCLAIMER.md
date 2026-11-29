@@ -18,7 +18,7 @@ The repository holds the source code and documentation of three programs:
 
 | Program | What it does |
 |---|---|
-| AWC Audio Extractor (PC) | finds the audio containers in an archive you choose, plays them and can copy them into audio files |
+| AWC Audio Extractor (PC) | finds the audio containers in an archive you choose, plays them and can copy them into audio files; it can also list and save other files that lie in an archive without encryption |
 | AWC Radio (PC) | plays the radio stations of your files as a live programme and writes station and podcast packs for your phone |
 | AWC Radio app (Android) | plays those packs, including a radio alarm |
 
@@ -45,6 +45,8 @@ Two things belong in the open here:
 
 * The programs read only data that is stored **without encryption**: audio containers found by scanning, and
   configuration, text and texture data stored with ordinary, openly documented compression (zlib).
+* The archive window of the extractor lists what else lies in an archive in this way (zlib files, videos, nested
+  archives) and can save it unchanged apart from unpacking the zlib compression.
 * Parts of the archive that appear to be encrypted or obfuscated, such as its table of contents, are **not read**.
 * The repository contains **no keys** and no code to obtain, derive or apply them.
 * The programs do not bypass copy protection, digital rights management or any security feature of a console or of a

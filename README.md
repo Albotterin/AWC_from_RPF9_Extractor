@@ -52,6 +52,8 @@ python radio/awc_radio.py        # the radio
 * Scans `.rpf` archives of any size for audio containers – no table of contents needed.
 * Writes the original Opus packets 1:1 into `.opus` files (no re-encoding); optionally FLAC, WAV or MP3.
 * Plays every stream straight from the archive.
+* **Archive contents:** lists what lies in an RPF9 archive **without encryption** – zlib files, audio containers,
+  Bink 2 videos and nested archives – and saves it. The table of contents is not read, so there are no file names.
 * Shows an archive **by radio station**: songs, DJ intros and outros, adverts, jingles and talk, with the station logo – plus the **podcasts** and the **score** in groups of their own.
 * Reads the game's **score** (the interactive music): pieces mixed from its instrument layers, grouped into open world,
   missions, compounds and activities, to listen to, save or put on the phone (needs FFmpeg).
@@ -123,7 +125,7 @@ at the same time.
 
 ## Progress
 
-Status **2026-11-27** (v2.15.0), measured with a 28.5 GB `audio.rpf`.
+Status **2026-11-29** (v2.16.0), measured with a 28.5 GB `audio.rpf`.
 
 | Area | State | |
 |---|---|---|
@@ -205,6 +207,7 @@ Details for every station: [radio progress](radio/docs/RADIO-PROGRESS.md).
 | [v2.13.0](https://github.com/Albotterin/AWC_from_RPF9_Extractor/releases/tag/v2.13.0) | 2026-11-26 | 📱 Home screen widgets and an update check with changelog · app 1.19 |
 | [v2.14.0](https://github.com/Albotterin/AWC_from_RPF9_Extractor/releases/tag/v2.14.0) | 2026-11-27 | 🔎 Search in the app's score tab · app 1.20 |
 | [v2.15.0](https://github.com/Albotterin/AWC_from_RPF9_Extractor/releases/tag/v2.15.0) | 2026-11-27 | 📻 Speech is not faded, songs step back under it · 📱 the app installs its updates · app 1.21 |
+| [v2.16.0](https://github.com/Albotterin/AWC_from_RPF9_Extractor/releases/tag/v2.16.0) | 2026-11-29 | 🎛 Archive window: list and save what lies in an RPF9 archive without encryption |
 
 ## Repository layout
 

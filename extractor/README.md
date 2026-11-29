@@ -55,6 +55,8 @@ This tool takes a different route:
    folders of their own.
 7. And it reads the game's **score** – the interactive music that is not stored as finished tracks – and mixes it into
    pieces you can listen to and save (see [The score](#the-score)).
+8. Its **archive window** lists what else lies in an RPF9 archive without encryption and saves it (see
+   [Archive contents](#archive-contents)).
 
 You can point it at a single `.awc`, a single `.rpf`, or a **whole folder** – it searches all subfolders for
 every `.rpf` and `.awc` file and lists all music streams it finds.
@@ -84,6 +86,7 @@ every `.rpf` and `.awc` file and lists all music streams it finds.
 | 🗂 **Groups** | AWCs are clustered by their position in the archive (≈ one folder / radio station each). Right-click a group → **Rename group…**; the name is used for the export folder. |
 | 📻 **View by radio station** | Station → category → stream, with the station logo: songs, DJ sets, DJ intros/outros and links, adverts, jingles, DJ talk, music beds, talk shows; plus a group with the podcasts. Extraction writes one folder per station and category. |
 | 🎼 **Score** | The interactive music as pieces, grouped by open world, missions, compounds and activities; search, listen, save as Opus, write app packs. |
+| 🧾 **Archive contents** | zlib files, audio containers, Bink 2 videos and nested archives that lie in an RPF9 archive without encryption: list by archive and type, save. |
 | ▶️ **Player** | Play any stream straight from the archive (play/pause/stop, seek bar, volume). Uses `ffplay`. |
 | 💾 **Extraction** | Opus (lossless remux), FLAC, WAV (16-bit PCM) or MP3 (320 kbit/s). Select streams, whole AWCs or whole containers. |
 | ⏱ **Duration filter** | "Only streams longer than N seconds" – skips the many short snippets. |
@@ -212,6 +215,20 @@ hotel lobbies, a minigolf course and other places. They are taken over as they a
 * A piece is a **reconstruction**: in the game, layers also come and go with what the player does.
 
 `--score` on the command line opens the window right away. How the data is laid out: [FORMAT.md](docs/FORMAT.md#9-the-score-interactive-music).
+
+### Archive contents
+
+The button **Archive…** lists what lies in an RPF9 archive **in the clear**. Choose the archive and click **Read**; a
+large one takes a few minutes the first time, the list is then kept until the archive changes.
+
+* Found: **zlib files**, audio containers (**AWC**), **Bink 2** videos and **nested archives**. They are shown by
+  archive and type; the type is guessed from the first bytes (`awc`, `bk2`, `xml`, `txt`, a known tag, else `bin`).
+* Select files or whole rows and click **Extract selected**, or **Save all shown**. They are written to
+  `<output folder>/RPF/<archive>/…`, zlib files unpacked.
+* The archive's **table of contents is encrypted and stays unread, and nothing is decrypted.** So there are no file
+  names or folders (a file is named by its position), encrypted files are missing, and a file stored in pieces can
+  show up as several. The numbers of declared and found files therefore differ.
+* Without the window: `python awc_rpf.py <archive.rpf> [--list] [--fresh]`.
 
 ### Names, logos and mixes
 
@@ -415,6 +432,8 @@ extractor/
   awc_speech.py       Reads the DJ speech containers (view by radio station)
   awc_score.py        Reads the score: sections, sound banks, pieces, mixing
   awc_score_ui.py     The score window
+  awc_rpf.py          Index of what lies in an RPF9 archive in the clear
+  awc_rpf_ui.py       The archive window
   logos/              Pictures drawn for stations the programs invent themselves (make_station_logos.py)
   Start AWC-Tool.bat  Launcher
   build_exe.bat       Builds dist\AWC-Tool.exe with PyInstaller

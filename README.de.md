@@ -52,6 +52,9 @@ python radio/awc_radio.py        # das Radio
 * Durchsucht `.rpf`-Archive jeder Größe nach Audio-Containern – ohne Inhaltsverzeichnis.
 * Schreibt die originalen Opus-Pakete 1:1 in `.opus`-Dateien (keine Neukodierung); optional FLAC, WAV oder MP3.
 * Spielt jeden Stream direkt aus dem Archiv.
+* **Archivinhalt:** listet auf, was in einem RPF9-Archiv **unverschlüsselt** liegt – zlib-Dateien, Audio-Container,
+  Bink-2-Videos und verschachtelte Archive – und speichert es. Das Inhaltsverzeichnis wird nicht gelesen, es gibt also
+  keine Dateinamen.
 * Zeigt das Archiv **nach Radiosendern**: Songs, DJ-Intros und -Outros, Werbespots, Jingles und Talk, mit Senderlogo – dazu die **Podcasts** und der **Score** in eigenen Gruppen.
 * Liest den **Score** des Spiels (die interaktive Musik): Stücke aus seinen Instrumentenspuren gemischt, gruppiert in offene
   Welt, Missionen, Stützpunkte, Aktivitäten und Musik an Orten – zum Hören, Speichern und fürs Handy (braucht FFmpeg).
@@ -124,7 +127,7 @@ spielen Handy und PC zur selben Zeit dasselbe.
 
 ## Fortschritt
 
-Stand **2026-11-27** (v2.15.0), gemessen an einer 28,5 GB großen `audio.rpf`.
+Stand **2026-11-29** (v2.16.0), gemessen an einer 28,5 GB großen `audio.rpf`.
 
 | Bereich | Stand | |
 |---|---|---|
@@ -207,6 +210,7 @@ Details zu jedem Sender: [Fortschritt des Radios](radio/docs/RADIO-PROGRESS.de.m
 | [v2.13.0](https://github.com/Albotterin/AWC_from_RPF9_Extractor/releases/tag/v2.13.0) | 2026-11-26 | 📱 Widgets für den Startbildschirm und eine Update-Prüfung mit Changelog · App 1.19 |
 | [v2.14.0](https://github.com/Albotterin/AWC_from_RPF9_Extractor/releases/tag/v2.14.0) | 2026-11-27 | 🔎 Suche im Score-Reiter der App · App 1.20 |
 | [v2.15.0](https://github.com/Albotterin/AWC_from_RPF9_Extractor/releases/tag/v2.15.0) | 2026-11-27 | 📻 Gesprochenes ohne Blende, Songs treten darunter zurück · 📱 die App installiert ihre Updates · App 1.21 |
+| [v2.16.0](https://github.com/Albotterin/AWC_from_RPF9_Extractor/releases/tag/v2.16.0) | 2026-11-29 | 🎛 Archiv-Fenster: auflisten und speichern, was in einem RPF9-Archiv unverschlüsselt liegt |
 
 ## Aufbau des Repositorys
 

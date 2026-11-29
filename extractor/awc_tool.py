@@ -2,6 +2,7 @@
 
 Finds music streams in standalone AWC files and (via header scan for 'ADAT') inside RPF archives.
 The score of the game (its interactive music) has a window of its own, see awc_score_ui.
+So have the contents of an RPF9 archive that can be read without decrypting anything, see awc_rpf_ui.
 A whole folder can be searched recursively for *.rpf and *.awc files.
 The user interface language can be switched at runtime (English / Deutsch).
 
@@ -135,8 +136,8 @@ def safe_name(s):
 class App(tk.Tk):
     def __init__(self, paths):
         super().__init__()
-        self.geometry("1040x720")
-        self.minsize(900, 620)
+        self.geometry("1120x720")
+        self.minsize(960, 620)
 
         self.ffmpeg = find_tool("ffmpeg")
         self.ffplay = find_tool("ffplay")
@@ -343,6 +344,7 @@ class App(tk.Tk):
         self.btn_scan_cancel.pack(side="left")
         ttk.Separator(top, orient="vertical").pack(side="left", fill="y", padx=10)
         self._reg(ttk.Button(top, command=self.open_score), "text", "btn_score").pack(side="left")
+        self._reg(ttk.Button(top, command=self.open_archive), "text", "btn_rpf").pack(side="left", padx=(6, 0))
         # language switch (right side)
         self.lang_box = ttk.Combobox(top, values=list(LANGUAGES.values()), state="readonly", width=10)
         self.lang_box.current(list(LANGUAGES).index(awc_i18n.get_lang()))
@@ -455,6 +457,10 @@ class App(tk.Tk):
     def open_score(self):
         import awc_score_ui  # noqa: PLC0415
         awc_score_ui.open_window(self)
+
+    def open_archive(self):
+        import awc_rpf_ui  # noqa: PLC0415
+        awc_rpf_ui.open_window(self)
 
     # ----------------------------------------------------------------- scanning
     def pick_folder(self):

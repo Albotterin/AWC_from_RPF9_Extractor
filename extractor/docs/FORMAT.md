@@ -14,6 +14,22 @@ not look like readable RPF7 data (it appears to be encrypted/obfuscated). **The 
 What the tool relies on instead: the AWC files are stored **uncompressed and unencrypted** inside the archive, each
 starting with the magic `ADAT`. So the archive can be scanned for AWC headers.
 
+### What can be listed without the table (`awc_rpf.py`)
+
+| What | How it is recognised |
+|---|---|
+| archive header | `9FPR`; `u32` at 4 = where the table ends and the data starts, `u32` at `0x24` = declared number of entries |
+| members | start on a multiple of 16 |
+| nested archive | starts with its own `9FPR` header |
+| AWC | `ADAT`; its chunk table says where it ends |
+| zlib file | above 64 KiB a row of streams that unpack to 64 KiB each, the last one shorter |
+| Bink 2 | `KB2x`; `u32` at 4 = length behind the first 8 bytes |
+
+The result is not the table of contents. Declared and found numbers differ where members are encrypted (they are
+missing) or stored as several streams below 64 KiB (they show up as several entries). A member is counted for the
+last archive header before it, and a file of exactly *n* × 64 KiB cannot be told apart from the start of the zlib file
+behind it.
+
 ### Scanner (`awc_core.scan_container`)
 
 1. Read the file in 64 MiB chunks (3 bytes of overlap so a magic at a chunk boundary isn't missed).

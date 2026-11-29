@@ -51,6 +51,8 @@ Dieses Tool geht einen anderen Weg:
    beim Export.
 6. Es kann ein Archiv auch **nach Radiosendern** zeigen: Die Sender werden aus der Audio-Konfiguration des Spiels
    gelesen, jeder mit Logo und mit seinen Songs, **DJ-Intros und -Outros**, **Werbespots**, Jingles und Wortbeiträgen.
+7. Sein **Archiv-Fenster** listet auf, was sonst noch unverschlüsselt in einem RPF9-Archiv liegt, und speichert es
+   (siehe [Archivinhalt](#archivinhalt)).
 
 Du kannst eine einzelne `.awc`, eine `.rpf` oder einen **ganzen Ordner** angeben – dann werden alle Unterordner nach
 `.rpf`- und `.awc`-Dateien durchsucht und alle gefundenen Musik-Streams aufgelistet.
@@ -77,6 +79,7 @@ Du kannst eine einzelne `.awc`, eine `.rpf` oder einen **ganzen Ordner** angeben
 * 🌳 **Baumansicht** Container → Gruppe → AWC → Stream mit Stream-ID, Codec, Stereo/Mono, Dauer und Größe.
 * 🗂 **Gruppen**: AWCs werden nach ihrer Lage im Archiv gebündelt (≈ ein Ordner / Radiosender). Rechtsklick auf eine Gruppe → **Gruppe umbenennen…**; der Name wird für den Export-Ordner genutzt.
 * 📻 **Ansicht nach Radiosendern**: Sender → Kategorie → Stream, mit Senderlogo: Songs, DJ-Sets, DJ-Intros/-Outros und Überleitungen, Werbung, Jingles, DJ-Ansagen, Musikbetten, Talk-Sendungen; dazu eine Gruppe mit den Podcasts. Beim Extrahieren ein Ordner je Sender und Kategorie.
+* 🧾 **Archivinhalt**: zlib-Dateien, Audio-Container, Bink-2-Videos und verschachtelte Archive, die unverschlüsselt in einem RPF9-Archiv liegen: nach Archiv und Typ auflisten und speichern.
 * ▶️ **Player** direkt aus dem Archiv (Play/Pause/Stop, Positionsleiste, Lautstärke) über `ffplay`.
 * 💾 **Extraktion** als Opus (verlustfrei), FLAC, WAV (16 Bit) oder MP3 (320 kbit/s) – für Streams, ganze AWCs oder Container.
 * ⏱ **Dauer-Filter** („Nur Streams ab N Sekunden“) blendet die vielen Kurz-Schnipsel aus.
@@ -201,6 +204,22 @@ Fahrstühlen, Hotellobbys, einer Minigolfanlage und anderen Orten. Sie werden un
 * Ein Stück ist eine **Rekonstruktion**: Im Spiel kommen und gehen Spuren zusätzlich je nach Spielgeschehen.
 
 `--score` auf der Kommandozeile öffnet das Fenster sofort. Aufbau der Daten: [FORMAT.md](docs/FORMAT.md#9-the-score-interactive-music).
+
+### Archivinhalt
+
+Der Knopf **Archiv …** listet auf, was in einem RPF9-Archiv **unverschlüsselt** liegt. Archiv wählen und auf
+**Einlesen** klicken; ein großes dauert beim ersten Mal einige Minuten, danach bleibt die Liste gespeichert, bis sich
+das Archiv ändert.
+
+* Gefunden werden **zlib-Dateien**, Audio-Container (**AWC**), **Bink-2**-Videos und **verschachtelte Archive**. Die
+  Liste ist nach Archiv und Typ sortiert; der Typ wird an den ersten Bytes erkannt (`awc`, `bk2`, `xml`, `txt`, eine
+  bekannte Kennung, sonst `bin`).
+* Dateien oder ganze Zeilen markieren und **Markierte extrahieren** klicken, oder **Alle angezeigten speichern**.
+  Geschrieben wird nach `<Zielordner>/RPF/<Archiv>/…`, zlib-Dateien entpackt.
+* Das **Inhaltsverzeichnis ist verschlüsselt und wird nicht gelesen, entschlüsselt wird nichts.** Deshalb gibt es
+  keine Dateinamen und Ordner (eine Datei heißt nach ihrer Position), verschlüsselte Dateien fehlen, und eine in
+  Stücken gespeicherte Datei kann mehrfach auftauchen. Genannte und gefundene Anzahl weichen daher ab.
+* Ohne Fenster: `python awc_rpf.py <archiv.rpf> [--list] [--fresh]`.
 
 ### Namen, Logos und Mixe
 
@@ -373,6 +392,8 @@ extractor/
   awc_speech.py       Liest die DJ-Sprachcontainer (Ansicht nach Radiosendern)
   awc_score.py        Liest den Score: Abschnitte, Sound-Banken, Stücke, Mischen
   awc_score_ui.py     Das Score-Fenster
+  awc_rpf.py          Verzeichnis dessen, was unverschlüsselt in einem RPF9-Archiv liegt
+  awc_rpf_ui.py       Das Archiv-Fenster
   logos/              Selbst gezeichnete Bilder für Sender, die die Programme selbst bilden (make_station_logos.py)
   Start AWC-Tool.bat  Starter
   build_exe.bat       Baut dist\AWC-Tool.exe mit PyInstaller
