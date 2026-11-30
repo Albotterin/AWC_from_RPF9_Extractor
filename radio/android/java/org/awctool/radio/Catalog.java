@@ -20,7 +20,7 @@ import java.util.Map;
 final class Catalog {
     static final String EXTENSION = ".radiopak", PODCAST_EXTENSION = ".podpak", SCORE_EXTENSION = ".scorepak";
     static final String NEWS_EXTENSION = ".newspak", PLAYLIST_EXTENSION = ".playlistpak";
-    private static final String[] SCORE_ORDER = {"openworld", "mission", "compound", "activity", "places"};
+    private static final String[] SCORE_ORDER = {"openworld", "mission", "compound", "activity", "places", "menu"};
     static final String CLUB_STATION = "Clubmixes";
 
     /** A pack file of the folder; a file whose size or time changed counts as a new one. */

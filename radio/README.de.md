@@ -145,6 +145,11 @@ Sender und ohne Namen im Archiv (welche Aufnahme was ist, wurde durch Klangvergl
 Albums ermittelt, die nicht zum Projekt gehören), einer nur im Mix von The Vault. **Android-Packs…** schreibt sie als
 `.playlistpak`; das Cover wird dabei von der Webseite des Herausgebers geladen und ist nicht Teil dieses Repositorys.
 
+Auch die **Rusty Anchor Jukebox** (im Quellcode nach v2.16.0, App 1.22) ist eine Playlist: die 5 Songs der Titelliste,
+die die Audio-Konfiguration für diesen Ort enthält, als eigenes `.playlistpak` geschrieben. Benannt ist einer,
+*Working for the Weekend* (Loverboy); für die anderen vier ist kein Titel bekannt, sie heißen *Unnamed song 1–4* von
+*Unknown artist*.
+
 ![On-Demand in der App](docs/screenshots/11-app-ondemand-de.png)
 
 ## Sender und Fortschritt
@@ -163,7 +168,7 @@ Die Handy-App spielt dasselbe Live-Programm wie der PC: gleiche Uhr und Zeitzone
 Übergänge.
 Dazu hat sie einen eigenen Bereich für die [Podcasts](#podcasts). Zur App gehören die Packs:
 
-* **`AWC-Radio.apk`** - die App (Version 1.21), für alle dieselbe Datei, ohne Spieldaten. Android 7.0 oder neuer, Deutsch und
+* **`AWC-Radio.apk`** - die App (Version 1.21 im neuesten Release, 1.22 im Quellcode), für alle dieselbe Datei, ohne Spieldaten. Android 7.0 oder neuer, Deutsch und
   Englisch. Senderraster, kleiner Player und großer Player in der Farbe des Senderlogos; Wiedergabe im Hintergrund mit
   Medien-Benachrichtigung, Sperrbildschirm- und Kopfhörertasten; Einschlaftimer; Schalter für das, was zwischen den Songs läuft; **Android Auto** (vorher in dessen
   Entwicklereinstellungen „Unbekannte Quellen“ aktivieren, weil die App nicht aus dem Play Store kommt).
@@ -171,7 +176,8 @@ Dazu hat sie einen eigenen Bereich für die [Podcasts](#podcasts). Zur App gehö
 * **Einstellungsseite** - Überblenden ein/aus und Dauer (Clubs und Mixe), Inhalte zwischen den Songs, DJ über Songs, Pack-Ordner und neu
   laden, Updates, Akku-Einstellungen, Info und Protokoll; zu öffnen über das Drei-Punkte-Menü.
 * **Score-Reiter** – der Score des Spiels aus den `.scorepak`-Dateien: fünf Gruppen (die fünfte, **Musik an Orten**,
-  enthält die fertigen Aufnahmen von Fahrstühlen, Hotellobbys, einer Minigolfanlage und anderen Orten),
+  enthält die fertigen Aufnahmen von Fahrstühlen, Hotellobbys, einer Minigolfanlage und anderen Orten; ab 1.22 enthält
+  eine sechste, **Menü und Ladebildschirme**, die 5 Aufnahmen aus Hauptmenü und Ladebildschirmen),
   darin Untergruppen (eine Mission, ein Gebiet) und Stücke; ein Stück läuft von vorn, danach geht die Gruppe weiter. Die
   Namen sind Arbeitsnamen aus den Spieldateien und können die Handlung verraten. Wie die Stücke entstehen, steht beim
   [Extractor](../extractor/README.de.md#der-score). Ein Suchfeld oben durchsucht den ganzen Score: Missionen und Orte nach
@@ -191,11 +197,11 @@ Dazu hat sie einen eigenen Bereich für die [Podcasts](#podcasts). Zur App gehö
   App erlauben, Apps zu installieren, und Android fragt vor jeder Installation; die App schließt sich dabei. Klappt etwas
   nicht, kann weiterhin der Browser die Datei laden. **Auf Updates prüfen** in den Einstellungen fragt jederzeit und zeigt
   immer einen Changelog; die automatische Prüfung ist dort abschaltbar. Sonst nutzt die App das Internet nicht.
-* **Packs** - eine Datei je Sender (`.radiopak`), je Podcast (`.podpak`), eine mit den Nachrichten (`news.newspak`), eine für
-  das Soundtrack-Album (`.playlistpak`) und eine je Score-Gruppe (`.scorepak`), am PC erzeugt: in AWC Radio auf **Android-Packs…** klicken, einen
+* **Packs** - eine Datei je Sender (`.radiopak`), je Podcast (`.podpak`), eine mit den Nachrichten (`news.newspak`), je eine für
+  das Soundtrack-Album und die Jukebox (`.playlistpak`) und eine je Score-Gruppe (`.scorepak`), am PC erzeugt: in AWC Radio auf **Android-Packs…** klicken, einen
   Ordner wählen und schreiben. Ein Sender-Pack enthält die Songs des Senders in der Originalqualität des Spiels (ca. 128 kbit/s, nicht
   neu kodiert), sein Logo und die Programmdaten; etwa 5,2 GB für alle 34 Sender (mit den DJ-Ansagen) und 0,2 GB für die
-  Nachrichten. Ein Podcast-Pack enthält die Folgen und das Cover (zusammen 0,2 GB); die fünf Score-Packs mit den Stücken ab
+  Nachrichten. Ein Podcast-Pack enthält die Folgen und das Cover (zusammen 0,2 GB); die Score-Packs mit den Stücken ab
   30 Sekunden werden am PC gemischt (1,8 GB, braucht FFmpeg). Alle in denselben Ordner auf dem Handy kopieren und diesen in
   der App wählen. Neue oder geänderte Packs werden von selbst übernommen. Programm und Übergänge wie im Spiel brauchen
   Sender-Packs, die Version 2.11.0 geschrieben hat.

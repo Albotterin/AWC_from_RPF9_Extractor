@@ -56,7 +56,8 @@ python radio/awc_radio.py        # the radio
   Bink 2 videos and nested archives – and saves it. The table of contents is not read, so there are no file names.
 * Shows an archive **by radio station**: songs, DJ intros and outros, adverts, jingles and talk, with the station logo – plus the **podcasts** and the **score** in groups of their own.
 * Reads the game's **score** (the interactive music): pieces mixed from its instrument layers, grouped into open world,
-  missions, compounds and activities, to listen to, save or put on the phone (needs FFmpeg).
+  missions, compounds, activities, music in places and menu and loading screens, to listen to, save or put on the phone
+  (needs FFmpeg).
 * Names streams from the game's own config, from the public credits page or from your own lists; station logos optional.
 * English and German interface.
 
@@ -77,8 +78,8 @@ python radio/awc_radio.py        # the radio
 * **You choose what runs between the songs**: adverts, news, DJ talk, talk and shows (with **Honey FM**'s night show
   **Liquid City**) and jingles, each with a switch of its own. At first DJ talk and jingles are on.
 * **Podcasts**: the game's 5 podcasts with their 20 episodes and titles, playable in the Android app and on the PC.
-* **On-Demand** (app): search songs and artists like in a music app, with a playlist for every station and one for the
-  game's soundtrack album.
+* **On-Demand** (app): search songs and artists like in a music app, with a playlist for every station, one for the
+  game's soundtrack album and one for a jukebox.
 * An [**Android app**](#-awc-radio-app-for-android) plays the same programme on the phone and in the car, and wakes you with it.
 
 ➡️ [**Radio guide**](radio/README.md)
@@ -90,13 +91,17 @@ Android phone) plays the same live programme as
 the PC: same clock, same order, same transitions – with station packs from the same version, phone and PC play the same
 at the same time.
 
+> **New in the source (app 1.22), not in a release yet:** the group **Menu and loading screens** in Score and the
+> playlist **Rusty Anchor Jukebox** in On-Demand. To get them, build the app from [`radio/android/`](radio/README.md#awc-radio-for-android);
+> version 1.21 shows the new score group under a wrong name.
+
 | | |
 |---|---|
 | 🎧 **Listening** | Station logos as a grid, a mini player and a large player in the colour of the station; swipe over the logo to change the station. Keeps playing in the background with a media notification, lock screen, headset and Bluetooth buttons |
-| 🔎 **On-Demand** | A tab like a music app: search for songs and artists, all songs, the artists, a playlist for every station and one for the soundtrack album with its cover; shuffle and repeat |
+| 🔎 **On-Demand** | A tab like a music app: search for songs and artists, all songs, the artists, a playlist for every station, one for the soundtrack album with its cover and, from 1.22, one for the Rusty Anchor jukebox; shuffle and repeat |
 | 🎙 **Podcasts** | An area of their own next to the radio: covers, episode list, a player with seek bar, 15 seconds back and 30 forward; the place in every episode is remembered and the next one follows by itself |
 | 🗣 **DJ over songs** | Intros and outros over the songs, switched on in the settings; the music steps back while the DJ talks |
-| 🎼 **Score** | A tab of its own: open world, missions, compounds, activities and the music in places (lifts, lobbies, minigolf), each with sub groups and pieces; a search over the whole score for pieces, missions and places |
+| 🎼 **Score** | A tab of its own: open world, missions, compounds, activities, the music in places (lifts, lobbies, minigolf) and, from 1.22, the menu and loading screens, each with sub groups and pieces; a search over the whole score for pieces, missions and places |
 | ⏰ **Radio alarm** | Several alarms with weekdays, station, volume, gentle start and snooze; a sunrise screen over the lock screen. If the radio cannot be heard, the phone's own alarm tone rings; alarms survive a restart |
 | 🚗 **Android Auto** | The stations as a grid with their logos, song and station on the player screen, voice commands such as *"play Radio On-U on AWC Radio"* |
 | 😴 **Sleep timer** | Stops the radio after the time you choose |
@@ -104,7 +109,7 @@ at the same time.
 | 🔄 **Updates** | A newer version is proposed with its changelog, at the start (at most once a day) or with a button in the settings; the app downloads and installs it itself after Android's confirmation (the browser stays as a fallback) |
 | 📢 **Between the songs** | A switch each for adverts, news, DJ talk, talk and shows, and jingles, in the player and on the settings page; a station offers what it has |
 | ⚙️ **Settings** | A settings page: crossfade on/off and 1-12 s (clubs and mixes only; the other stations are mixed as in the game), what runs between the songs, DJ over songs, pack folder, updates, battery settings, info and log |
-| 📦 **Packs** | One file per station (`.radiopak`), per podcast (`.podpak`), one with the news (`.newspak`), one for the soundtrack album (`.playlistpak`) and one per score group (`.scorepak`), all in one folder on the phone: add or update single ones without copying everything again |
+| 📦 **Packs** | One file per station (`.radiopak`), per podcast (`.podpak`), one with the news (`.newspak`), one each for the soundtrack album and the jukebox (`.playlistpak`) and one per score group (`.scorepak`), all in one folder on the phone: add or update single ones without copying everything again |
 | 🔒 **Offline** | Everything it plays comes from the packs on the phone. The internet is used for updates only: asking github.com for the list of releases (can be switched off) and loading the new app when you choose to |
 | 🌍 **Languages** | English and German |
 | 📋 **Needs** | Android 7.0 or newer |
@@ -125,7 +130,7 @@ at the same time.
 
 ## Progress
 
-Status **2026-11-29** (v2.16.0), measured with a 28.5 GB `audio.rpf`.
+Status **2026-11-30** (v2.16.0 and the source after it), measured with a 28.5 GB `audio.rpf`.
 
 | Area | State | |
 |---|---|---|
@@ -136,6 +141,7 @@ Status **2026-11-29** (v2.16.0), measured with a 28.5 GB `audio.rpf`.
 | Mixing | the game's transitions on 18 music stations, its music beds under the DJ's talk on 16 | ✅ |
 | Soundtrack album | **54 of 57** tracks of the deluxe edition found, as a playlist in the app | 🟢 |
 | On-Demand (app) | every named song: a playlist per station, artists, search | ✅ |
+| Jukebox (source, app 1.22) | **Rusty Anchor Jukebox**: its 5 songs as a playlist, 1 of them named | 🟡 |
 | News and night show | 130 bulletins on 18 stations; Liquid City on Honey FM after dark | ✅ |
 | Stations in AWC Radio | 34 (including 3 "(Mix)" stations, 4 venues and "Clubmixes") | ✅ |
 | Venues | Jack of Hearts (100 min DJ set), VYB (45 min), The Vault (Club, 84 min), Thrillbilly Mud Club (20 songs) | ✅ |
@@ -143,9 +149,9 @@ Status **2026-11-29** (v2.16.0), measured with a 28.5 GB `audio.rpf`.
 | DJ intros and outros over the songs | 714 songs with an intro, 687 with an outro, 2,221 lines on 18 stations | ✅ |
 | Extractor by station | 28 stations and 5 podcasts with logo, 3,417 DJ lines | ✅ |
 | Podcasts | all 5 the credits name, with 20 episodes and their titles (3 h 36 min), in the app and on the PC | ✅ |
-| Score | 2,543 pieces (about 33 h) and 113 recordings of places (4.8 h), a folder of their own in the extractor; 1,078 of at least 30 seconds (31 h) go into the app packs | ✅ |
+| Score | 2,543 pieces (about 33 h), 113 recordings of places (4.8 h) and 5 of the menu and loading screens (16 min), a folder of their own in the extractor; 1,083 of at least 30 seconds (31 h) go into the app packs | ✅ |
 | Titles from `data.rpf` | 839 of the 865 track numbers the recordings carry have a title and artist in the game's own table | ✅ |
-| Android app | version 1.21: radio, On-Demand, podcasts, score with search, DJ, content switches, radio alarm, widgets, update check, Android Auto; it runs on a real Android phone | ✅ |
+| Android app | version 1.21: radio, On-Demand, podcasts, score with search, DJ, content switches, radio alarm, widgets, update check, Android Auto; it runs on a real Android phone. 1.22 (menu music, jukebox) is in the source | ✅ |
 | The Vault Radio | plays as one long mix; 23 of its 24 listed songs are named as parts of it | 🎚 |
 
 ![AWC Radio – station progress](radio/docs/radio-progress.svg)
@@ -179,6 +185,8 @@ Details for every station: [radio progress](radio/docs/RADIO-PROGRESS.md).
 - [x] Score and DJ in the app are tested on a real phone
 - [x] App 1.19 runs on a real phone
 - [x] App 1.21 runs on a real phone (score search, updates installed by the app, speech not faded)
+- [ ] Rusty Anchor Jukebox: no title is known for 4 of its 5 songs
+- [ ] App 1.22 is not yet tried on a real phone
 - [ ] Extractor: Opus only; the RPF9 table of contents is not read, so there are no file names
 
 ### Milestones

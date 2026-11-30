@@ -467,6 +467,7 @@ final class Ui {
         if (st.score == null) return st.name;
         return c.getString("openworld".equals(st.score) ? R.string.score_openworld : "mission".equals(st.score) ? R.string.score_mission
                 : "compound".equals(st.score) ? R.string.score_compound : "places".equals(st.score) ? R.string.score_places
+                : "menu".equals(st.score) ? R.string.score_menu
                 : R.string.score_activity);
     }
 

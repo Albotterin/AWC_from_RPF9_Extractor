@@ -57,7 +57,8 @@ python radio/awc_radio.py        # das Radio
   keine Dateinamen.
 * Zeigt das Archiv **nach Radiosendern**: Songs, DJ-Intros und -Outros, Werbespots, Jingles und Talk, mit Senderlogo – dazu die **Podcasts** und der **Score** in eigenen Gruppen.
 * Liest den **Score** des Spiels (die interaktive Musik): Stücke aus seinen Instrumentenspuren gemischt, gruppiert in offene
-  Welt, Missionen, Stützpunkte, Aktivitäten und Musik an Orten – zum Hören, Speichern und fürs Handy (braucht FFmpeg).
+  Welt, Missionen, Stützpunkte, Aktivitäten, Musik an Orten sowie Menü und Ladebildschirme – zum Hören, Speichern und
+  fürs Handy (braucht FFmpeg).
 * Benennt Streams aus der Spiel-Konfiguration, von der öffentlichen Credits-Seite oder aus eigenen Listen; Sender-Logos optional.
 * Oberfläche auf Deutsch und Englisch.
 
@@ -80,8 +81,8 @@ python radio/awc_radio.py        # das Radio
   Nachtshow **Liquid City** auf Honey FM) und Jingles, jeweils mit eigenem Schalter. Von Haus aus sind DJ-Beiträge und
   Jingles an.
 * **Podcasts**: die 5 Podcasts des Spiels mit ihren 20 Folgen und deren Titeln, abspielbar in der Android-App und am PC.
-* **On-Demand** (App): Songs und Interpreten suchen wie in einer Musik-App, mit einer Playlist für jeden Sender und
-  einer für das Soundtrack-Album des Spiels.
+* **On-Demand** (App): Songs und Interpreten suchen wie in einer Musik-App, mit einer Playlist für jeden Sender,
+  einer für das Soundtrack-Album des Spiels und einer für eine Jukebox.
 * Eine [**Android-App**](#-die-awc-radio-app-für-android) spielt dasselbe Programm auf dem Handy und im Auto – und weckt dich damit.
 
 ➡️ [**Radio-Anleitung**](radio/README.de.md)
@@ -92,13 +93,17 @@ Das Radio für die Hosentasche, fürs Auto und für den Nachttisch. **`AWC-Radio
 Live-Programm wie der PC: gleiche Uhr, gleiche Reihenfolge, gleiche Übergänge – mit Sender-Packs derselben Version
 spielen Handy und PC zur selben Zeit dasselbe.
 
+> **Neu im Quellcode (App 1.22), noch in keinem Release:** die Gruppe **Menü und Ladebildschirme** unter Score und die
+> Playlist **Rusty Anchor Jukebox** unter On-Demand. Dafür die App aus [`radio/android/`](radio/README.de.md#awc-radio-für-android)
+> bauen; Version 1.21 zeigt die neue Score-Gruppe unter einem falschen Namen.
+
 | | |
 |---|---|
 | 🎧 **Hören** | Senderlogos als Raster, ein kleiner und ein großer Player in der Farbe des Senders; Wischen über das Logo wechselt den Sender. Spielt im Hintergrund weiter, mit Medien-Benachrichtigung, Sperrbildschirm-, Kopfhörer- und Bluetooth-Tasten |
-| 🔎 **On-Demand** | Ein Reiter wie eine Musik-App: Songs und Interpreten suchen, alle Songs, die Interpreten, eine Playlist für jeden Sender und eine für das Soundtrack-Album mit seinem Cover; Zufall und Wiederholen |
+| 🔎 **On-Demand** | Ein Reiter wie eine Musik-App: Songs und Interpreten suchen, alle Songs, die Interpreten, eine Playlist für jeden Sender, eine für das Soundtrack-Album mit seinem Cover und ab 1.22 eine für die Rusty-Anchor-Jukebox; Zufall und Wiederholen |
 | 🎙 **Podcasts** | Ein eigener Bereich neben dem Radio: Cover, Folgenliste, Player mit Positionsleiste, 15 Sekunden zurück und 30 vor; die Stelle in jeder Folge wird gemerkt, die nächste folgt von selbst |
 | 🗣 **DJ über Songs** | Ansagen über den Songs, in den Einstellungen einzuschalten; die Musik tritt zurück, solange der DJ spricht |
-| 🎼 **Score** | Ein eigener Reiter: offene Welt, Missionen, Stützpunkte, Aktivitäten und Musik an Orten (Fahrstühle, Hotellobbys, Minigolf), jeweils mit Untergruppen und Stücken; eine Suche über den ganzen Score nach Stücken, Missionen und Orten |
+| 🎼 **Score** | Ein eigener Reiter: offene Welt, Missionen, Stützpunkte, Aktivitäten, Musik an Orten (Fahrstühle, Hotellobbys, Minigolf) und ab 1.22 Menü und Ladebildschirme, jeweils mit Untergruppen und Stücken; eine Suche über den ganzen Score nach Stücken, Missionen und Orten |
 | ⏰ **Radiowecker** | Mehrere Wecker mit Wochentagen, Sender, Lautstärke, sanftem Start und Schlummern; ein Sonnenaufgang-Bildschirm über dem Sperrbildschirm. Ist das Radio nicht zu hören, klingelt der Weckton des Handys; Wecker bleiben nach einem Neustart erhalten |
 | 🚗 **Android Auto** | Die Sender als Raster mit ihren Logos, Song und Sender auf dem Player-Bildschirm, Sprachbefehle wie *„Spiele Radio On-U auf AWC Radio“* |
 | 😴 **Einschlaftimer** | Stoppt das Radio nach der gewählten Zeit |
@@ -106,7 +111,7 @@ spielen Handy und PC zur selben Zeit dasselbe.
 | 🔄 **Updates** | Eine neuere Version wird mit ihrem Changelog vorgeschlagen, beim Start (höchstens einmal am Tag) oder per Knopf in den Einstellungen; die App lädt und installiert sie selbst, nach der Rückfrage von Android (der Browser bleibt als Ausweg) |
 | 📢 **Zwischen den Songs** | Je ein Schalter für Werbung, Nachrichten, DJ-Beiträge, Talk und Sendungen sowie Jingles, im Player und auf der Einstellungsseite; ein Sender bietet an, was er hat |
 | ⚙️ **Einstellungen** | Eine Einstellungsseite: Überblenden ein/aus und 1–12 s (nur für Clubs und Mixe; die anderen Sender werden wie im Spiel gemischt), Inhalte zwischen den Songs, DJ über Songs, Pack-Ordner, Updates, Akku-Einstellungen, Info und Protokoll |
-| 📦 **Packs** | Eine Datei je Sender (`.radiopak`), je Podcast (`.podpak`), eine mit den Nachrichten (`.newspak`), eine für das Soundtrack-Album (`.playlistpak`) und je Score-Gruppe (`.scorepak`), alle in einem Ordner auf dem Handy: einzeln hinzufügen oder aktualisieren, ohne alles neu zu kopieren |
+| 📦 **Packs** | Eine Datei je Sender (`.radiopak`), je Podcast (`.podpak`), eine mit den Nachrichten (`.newspak`), je eine für das Soundtrack-Album und die Jukebox (`.playlistpak`) und je Score-Gruppe (`.scorepak`), alle in einem Ordner auf dem Handy: einzeln hinzufügen oder aktualisieren, ohne alles neu zu kopieren |
 | 🔒 **Offline** | Alles, was sie spielt, kommt aus den Packs auf dem Handy. Das Internet braucht sie nur für Updates: bei github.com nach der Liste der Releases fragen (abschaltbar) und auf deinen Wunsch die neue App laden |
 | 🌍 **Sprachen** | Deutsch und Englisch |
 | 📋 **Voraussetzung** | Android 7.0 oder neuer |
@@ -127,7 +132,7 @@ spielen Handy und PC zur selben Zeit dasselbe.
 
 ## Fortschritt
 
-Stand **2026-11-29** (v2.16.0), gemessen an einer 28,5 GB großen `audio.rpf`.
+Stand **2026-11-30** (v2.16.0 und der Quellcode danach), gemessen an einer 28,5 GB großen `audio.rpf`.
 
 | Bereich | Stand | |
 |---|---|---|
@@ -138,6 +143,7 @@ Stand **2026-11-29** (v2.16.0), gemessen an einer 28,5 GB großen `audio.rpf`.
 | Mischung | die Übergänge des Spiels auf 18 Musiksendern, seine Hintergrundmusik unter dem DJ auf 16 | ✅ |
 | Soundtrack-Album | **54 von 57** Titeln der Deluxe Edition gefunden, als Playlist in der App | 🟢 |
 | On-Demand (App) | jeder benannte Song: eine Playlist je Sender, Interpreten, Suche | ✅ |
+| Jukebox (Quellcode, App 1.22) | **Rusty Anchor Jukebox**: ihre 5 Songs als Playlist, 1 davon benannt | 🟡 |
 | Nachrichten und Nachtshow | 130 Meldungen auf 18 Sendern; abends Liquid City auf Honey FM | ✅ |
 | Sender in AWC Radio | 34 (darunter 3 „(Mix)“-Sender, 4 Orte aus dem Spiel und „Clubmixes“) | ✅ |
 | Orte aus dem Spiel | Jack of Hearts (100 Min. DJ-Set), VYB (45 Min.), The Vault (Club, 84 Min.), Thrillbilly Mud Club (20 Songs) | ✅ |
@@ -145,9 +151,9 @@ Stand **2026-11-29** (v2.16.0), gemessen an einer 28,5 GB großen `audio.rpf`.
 | DJ-Ansagen über den Songs | 714 Songs mit Intro, 687 mit Outro, 2.221 Ansagen auf 18 Sendern | ✅ |
 | Extractor nach Sendern | 28 Sender und 5 Podcasts mit Logo, 3.417 DJ-Zeilen | ✅ |
 | Podcasts | alle 5, die die Credits nennen, mit 20 Folgen samt Titeln (3 Std. 36 Min.), in der App und am PC | ✅ |
-| Score | 2.543 Stücke (rund 33 Std.) und 113 Aufnahmen von Orten (4,8 Std.), im Extractor in einem eigenen Ordner; 1.078 ab 30 Sekunden (31 Std.) kommen in die App-Packs | ✅ |
+| Score | 2.543 Stücke (rund 33 Std.), 113 Aufnahmen von Orten (4,8 Std.) und 5 von Menü und Ladebildschirmen (16 Min.), im Extractor in einem eigenen Ordner; 1.083 ab 30 Sekunden (31 Std.) kommen in die App-Packs | ✅ |
 | Titel aus `data.rpf` | 839 der 865 Titel-Nummern, die die Aufnahmen tragen, haben in der Tabelle des Spiels Titel und Interpret | ✅ |
-| Android-App | Version 1.21: Radio, On-Demand, Podcasts, Score mit Suche, DJ, Inhalts-Schalter, Radiowecker, Widgets, Update-Prüfung, Android Auto; läuft auf einem echten Android-Handy | ✅ |
+| Android-App | Version 1.21: Radio, On-Demand, Podcasts, Score mit Suche, DJ, Inhalts-Schalter, Radiowecker, Widgets, Update-Prüfung, Android Auto; läuft auf einem echten Android-Handy. 1.22 (Menümusik, Jukebox) liegt im Quellcode | ✅ |
 | The Vault Radio | läuft als ein langer Mix; 23 seiner 24 gelisteten Songs sind als Teile darin benannt | 🎚 |
 
 ![AWC Radio – Fortschritt der Sender](radio/docs/radio-progress.svg)
@@ -182,6 +188,8 @@ Details zu jedem Sender: [Fortschritt des Radios](radio/docs/RADIO-PROGRESS.de.m
 - [x] Score und DJ der App sind auf einem echten Handy getestet
 - [x] App 1.19 läuft auf einem echten Handy
 - [x] App 1.21 läuft auf einem echten Handy (Score-Suche, Updates durch die App, Gesprochenes ohne Blende)
+- [ ] Rusty Anchor Jukebox: Für 4 ihrer 5 Songs ist kein Titel bekannt
+- [ ] App 1.22 ist noch nicht auf einem echten Handy ausprobiert
 - [ ] Extractor: nur Opus; das RPF9-Inhaltsverzeichnis wird nicht gelesen, es gibt also keine Dateinamen
 
 ### Meilensteine

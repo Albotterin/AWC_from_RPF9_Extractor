@@ -39,7 +39,7 @@ NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 SONG_MIN, SONG_MAX = 60.0, 1500.0          # seconds: shorter is not a song, longer is a mix
 JINGLE_MIN, JINGLE_MAX = 2.0, 25.0         # unnamed short streams of a station are used as jingles
 MIN_SONGS = 5                              # a station needs at least this many songs to be listed
-INDEX_VERSION = 15
+INDEX_VERSION = 16
 
 BG, PANEL, CARD, CARD_SEL, FG, DIM, ACCENT = "#14161c", "#1c1f27", "#232733", "#2f3550", "#eceef4", "#8b91a3", "#ff5a36"
 
@@ -509,10 +509,15 @@ def make_index(rpf, pool, get_songs, status=None, progress=None):
     apply_titles(stations, podcasts, items, titles, songs, shows)
     awc_album.name_known(stations)                               # recognised by their sound
     album = awc_album.find(items, stations)                      # the soundtrack, for a playlist
+    try:
+        jukeboxes = gamedata.build_jukeboxes(items, gamedata.read_jukeboxes(rpf), found)    # playlists too
+    except (OSError, ValueError):
+        jukeboxes = {}
     if not any(st.get("news") for st in stations.values()):
         news = []
     used = {}
-    for tr_ in [x for st in list(stations.values()) + list(podcasts.values()) for x in gamedata.tracks_of(st)] + news + album:
+    for tr_ in ([x for st in list(stations.values()) + list(podcasts.values()) + list(jukeboxes.values())
+                 for x in gamedata.tracks_of(st)] + news + album):
         for base, _idx in tr_.get("parts") or [(tr_["base"], tr_["idx"])]:
             used[base] = None
     by_base = {it["base"]: it for it in items}
@@ -521,7 +526,7 @@ def make_index(rpf, pool, get_songs, status=None, progress=None):
         for line in awc_dj.station_lines(st):
             used[line["base"]] = None
     idx = {"fp": fingerprint(rpf, pool), "stations": stations, "podcasts": podcasts, "news": news, "album": album,
-           "items": {str(b): by_base[b] for b in used}}
+           "jukeboxes": jukeboxes, "items": {str(b): by_base[b] for b in used}}
     with open(index_path(), "w", encoding="utf-8") as f:
         json.dump(idx, f)
     return idx

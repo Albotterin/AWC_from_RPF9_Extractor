@@ -85,7 +85,7 @@ every `.rpf` and `.awc` file and lists all music streams it finds.
 | 🌳 **Tree view** | Container → group → AWC → stream, with stream ID, codec, stereo/mono, duration and size. |
 | 🗂 **Groups** | AWCs are clustered by their position in the archive (≈ one folder / radio station each). Right-click a group → **Rename group…**; the name is used for the export folder. |
 | 📻 **View by radio station** | Station → category → stream, with the station logo: songs, DJ sets, DJ intros/outros and links, adverts, jingles, DJ talk, music beds, talk shows; plus a group with the podcasts. Extraction writes one folder per station and category. |
-| 🎼 **Score** | The interactive music as pieces, grouped by open world, missions, compounds and activities; search, listen, save as Opus, write app packs. |
+| 🎼 **Score** | The interactive music as pieces, grouped by open world, missions, compounds and activities, plus the music in places and of the menu and loading screens; search, listen, save as Opus, write app packs. |
 | 🧾 **Archive contents** | zlib files, audio containers, Bink 2 videos and nested archives that lie in an RPF9 archive without encryption: list by archive and type, save. |
 | ▶️ **Player** | Play any stream straight from the archive (play/pause/stop, seek bar, volume). Uses `ffplay`. |
 | 💾 **Extraction** | Opus (lossless remux), FLAC, WAV (16-bit PCM) or MP3 (320 kbit/s). Select streams, whole AWCs or whole containers. |
@@ -187,7 +187,7 @@ by position back.
 * The **podcasts** stand in a group of their own, **Podcasts**, each with its cover and episodes; extraction writes
   the folders `Podcasts/<name>/`.
 * The **score** has a folder of its own, **Score**, built by itself: **Open world**, **Missions**, **Compounds**,
-  **Activities** and **Music in places**, their sub groups and the pieces (see [The score](#the-score)). The first time it takes a few minutes
+  **Activities**, **Music in places** and **Menu and loading screens**, their sub groups and the pieces (see [The score](#the-score)). The first time it takes a few minutes
   after the stations are there. Double-click listens, **Extract selected** writes
   `Score/<group>/<sub group>/<title>` – for a piece, a sub group or a whole group. A piece is mixed when you play or
   extract it (needs FFmpeg); **Extract all streams** leaves the score out.
@@ -208,7 +208,10 @@ follow it by themselves, mixed from their layers with FFmpeg. In the sample arch
 **Music in places** holds what is no interactive music and no radio either: 113 finished recordings (4.8 hours) of lifts,
 hotel lobbies, a minigolf course and other places. They are taken over as they are.
 
-* Groups: **Open world**, **Missions**, **Compounds**, **Activities**, **Music in places**, each with sub groups. The names are the developers'
+**Menu and loading screens** (in the source after v2.16.0) holds Overmono's *Welcome to Leonida* of the main menu, added
+up from its eight layers (needs FFmpeg), and the four tracks of the loading screens: 5 recordings, 16 minutes.
+
+* Groups: **Open world**, **Missions**, **Compounds**, **Activities**, **Music in places**, **Menu and loading screens**, each with sub groups. The names are the developers'
   working names (`CG_RAID_CAUGHT_SHOOTOUT_A`) – there are no official titles, and they may give away the story.
 * Double-click listens; **Save** writes `Score/<group>/<sub group>/<title>.opus`; **App packs** writes one `.scorepak`
   per group for [AWC Radio on Android](../radio/README.md#awc-radio-for-android).

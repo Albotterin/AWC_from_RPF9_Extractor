@@ -12,7 +12,8 @@ The game does not store its score as finished songs. The music file of the confi
 Each sound ends in a stereo Opus stream of a "sound bank" (ADAT with flags 0xFF21/0xFF61), found by a pass over the
 archive. A *piece* here is a section the game starts by an event, together with the sections that follow it by
 themselves (until the music would loop or the next event is needed). The group "places" holds the music of shops, lobbies, lifts
-and other places that are no radio station: finished recordings, taken over as they are. render() mixes the stems of a piece into one Ogg
+and other places that are no radio station: finished recordings, taken over as they are. The group "menu" holds the music
+of the main menu and the loading screens, finished recordings too. render() mixes the stems of a piece into one Ogg
 Opus file: loops fill their section, a stem that plays once rings out until a later section gives its layer something
 new (or stops it); silence at the end is cut off. That is a reconstruction: in the game, layers also come and go with what the player does. The names
 are the developers' working names. Nothing is decrypted.
@@ -36,7 +37,7 @@ import awc_core as core
 import awc_gamedata as gamedata
 from awc_names import STREAM_ID_MASK
 
-VERSION = 4                                  # of the cached catalog
+VERSION = 5                                  # of the cached catalog
 RATE = 48000
 FRAME = 4                                    # bytes of a decoded stereo frame (16 bit)
 BANK_FLAGS = (0xFF21, 0xFF61)
@@ -48,7 +49,7 @@ NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 NONE = 0xFFFFFFFF
 T_PROJECT, T_NAMES, T_SECTION, T_STEM, T_CLIP, T_FOLLOW = 95, 103, 104, 105, 107, 109
 S_WRAPPER = 6
-GROUPS = ("openworld", "mission", "compound", "activity", "places")
+GROUPS = ("openworld", "mission", "compound", "activity", "places", "menu")
 ACTIVITY = ((re.compile(r"^(?:MEDITATION|MED)_"), "Meditation", 1), (re.compile(r"^DANCINGMINIGAME_"), "Dancing Minigame", 1),
             (re.compile(r"^DRN_RACE_"), "Drone Race", 2), (re.compile(r"^DRUG_"), "Drugs", 1), (re.compile(r"^PUZZLE_"), "Puzzle", 1),
             (re.compile(r"^SECRELM_"), "Secrelm", 1))
@@ -476,21 +477,53 @@ def place_pieces(places, items):
     return sorted(pieces, key=_order)
 
 
+def menu_pieces(items):
+    """The music of the menu and the loading screens (gamedata.MENU_MUSIC) among the scanned banks, as pieces."""
+    by_id = {}
+    for it in items:
+        for s in it["streams"]:
+            by_id.setdefault(s["id"] & STREAM_ID_MASK, (it, s))
+    pieces = []
+    for where, title, artist, ids in gamedata.MENU_MUSIC:
+        found = [by_id.get(i & STREAM_ID_MASK) for i in ids]
+        if not all(found) or len({it["base"] for it, _s in found}) != 1:
+            continue
+        it, s = found[0]
+        key = hashlib.sha1(("menu %d %s" % (it["base"], title)).encode()).hexdigest()[:20]
+        layers = [s["i"] for _it, s in found]
+        pieces.append({"id": key, "name": "%08X" % s["id"], "group": "menu", "sub": where,
+                       "title": "%s \u2013 %s" % (artist, title), "bpm": 0, "sec": s["sec"], "parts": [],
+                       "copy": [{k: v for k, v in it.items() if k != "path"},
+                                layers if len(layers) > 1 else layers[0]]})
+    return sorted(pieces, key=_order)
+
+
 def _copy(path, piece, out, ffmpeg, cancel, tags):
-    """A recording of a place as it is in the archive; tags are added when FFmpeg is there."""
+    """A finished recording as it is in the archive; tags are added when FFmpeg is there. One that lies there in several
+    layers (a list of stream indexes) is added up, which needs FFmpeg."""
     item, index = piece["copy"]
+    layers = index if isinstance(index, list) else [index]
+    if len(layers) > 1 and not ffmpeg:
+        raise ScoreError("FFmpeg is needed to mix the score (see the FFmpeg note of the program)")
     folder = os.path.dirname(os.path.abspath(out))
     os.makedirs(folder, exist_ok=True)
     _need_space(folder, 2 * item["length"])
     work = tempfile.mkdtemp(prefix=".score_", dir=folder)
     try:
-        plain = os.path.join(work, "plain.opus")
-        core.AwcRef(dict(item, path=path)).extract({index: plain}, cancel=cancel)
-        done = plain
+        parts = {i: os.path.join(work, "plain%d.opus" % i) for i in layers}
+        core.AwcRef(dict(item, path=path)).extract(parts, cancel=cancel)
+        done = parts[layers[0]]
         extra = [x for k, v in (tags or {}).items() if v for x in ("-metadata", "%s=%s" % (k, v))]
-        if extra and ffmpeg:
+        if len(layers) > 1:
+            cmd = [ffmpeg, "-v", "error", "-y"] + [x for i in layers for x in ("-i", parts[i])]
+            cmd += ["-filter_complex",
+                    "amix=inputs=%d:duration=longest:normalize=0,alimiter=limit=0.89:level=disabled" % len(layers)]
             done = os.path.join(work, "out.opus")
-            _run([ffmpeg, "-v", "error", "-y", "-i", plain, "-c", "copy"] + extra + ["-f", "ogg", done], cancel)
+            _run(cmd + ["-c:a", "libopus", "-b:a", "160k"] + extra + ["-f", "ogg", done], cancel)
+        elif extra and ffmpeg:
+            done = os.path.join(work, "out.opus")
+            _run([ffmpeg, "-v", "error", "-y", "-i", parts[layers[0]], "-c", "copy"] + extra + ["-f", "ogg", done],
+                 cancel)
         os.replace(done, out)
         return piece["sec"]
     finally:
@@ -535,9 +568,8 @@ def load(path, progress=None, cancel=None, use_cache=True):
         places = gamedata.read_places(path)
     except (OSError, ValueError):
         places = []
-    if places:
-        items = core.scan_container_cached(path, cancel=cancel)[0]
-        pieces = sorted(pieces + place_pieces(places, items), key=_order)
+    items = core.scan_container_cached(path, cancel=cancel)[0]
+    pieces = sorted(pieces + place_pieces(places, items) + menu_pieces(items), key=_order)
     try:
         with open(cache_file(), "w", encoding="utf-8") as fh:
             json.dump({"v": VERSION, "path": path, "size": st.st_size, "mtime": int(st.st_mtime), "pieces": pieces}, fh,

@@ -75,6 +75,7 @@ Was die Audio-Konfiguration diese Orte spielen lässt. Die Aufnahmen stehen nich
 | 🎚 VYB | DJ-Set des Clubs in vier Teilen (Resident: DJ Stevie J) | 45 Min. |
 | 🎚 The Vault (Club) | das Set des Clubs: dieselben 25 Titelmarken wie The Vault Radio, andere Abmischung | 84 Min. |
 | 🎵 Thrillbilly Mud Club | 20 Songs, meist auch auf The Chamber 106.6 und Dirty South Classics | 84 Min. |
+| 🎵 Rusty Anchor Jukebox (Playlist in der App, kein Sender) | 5 Songs, einer davon benannt: *Working for the Weekend* (Loverboy) | 21 Min. |
 
 ## Podcasts
 

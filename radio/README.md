@@ -142,6 +142,10 @@ without a name (which recording is which was found by comparing the sound with t
 not part of this project), and one only inside the mix of The Vault. **Android packs…** writes it as a
 `.playlistpak`; the cover is fetched from the publisher's web page at that moment and is not part of this repository.
 
+The **Rusty Anchor Jukebox** (in the source after v2.16.0, app 1.22) is a playlist too: the 5 songs of the track list the
+audio config holds for that place, written as a `.playlistpak` of its own. One is named, *Working for the Weekend*
+(Loverboy); no title is known for the other four, which show as *Unnamed song 1–4* by *Unknown artist*.
+
 ![On-Demand in the app](docs/screenshots/11-app-ondemand.png)
 
 ## Stations and progress
@@ -159,7 +163,7 @@ The current list of all stations with their content and length: [all stations](d
 The phone app plays the same live programme as the PC: same clock, same order, same transitions (in the same time
 zone). It consists of the app and the packs:
 
-* **`AWC-Radio.apk`** - the app (version 1.21), the same file for everybody, no game data inside. Android 7.0 or newer,
+* **`AWC-Radio.apk`** - the app (version 1.21 in the latest release, 1.22 in the source), the same file for everybody, no game data inside. Android 7.0 or newer,
   English and German. Station grid, mini player and a large player in the colour of the station's logo; background playback
   with a media notification, lock-screen and headset buttons; sleep timer; switches for what runs between the songs; **Android Auto** (switch on *Unknown sources* in
   its developer settings first, because the app does not come from the Play Store).
@@ -167,7 +171,8 @@ zone). It consists of the app and the packs:
 * **Settings page** - crossfade on/off and length (clubs and mixes), what runs between the songs, DJ over songs, pack folder and reload,
   updates, battery settings, info and log; open it from the three-dot menu.
 * **Score tab** - the game's score from the `.scorepak` files: five groups (the fifth, **Music in places**, holds the
-  finished recordings of lifts, lobbies, a minigolf course and other places), their sub
+  finished recordings of lifts, lobbies, a minigolf course and other places; from 1.22 a sixth, **Menu and loading
+  screens**, holds the 5 recordings of the main menu and the loading screens), their sub
   groups (a mission, an area) and pieces; a piece plays from its start and the group goes on. The names are the working
   names from the game files and may give away the story. See the [extractor](../extractor/README.md#the-score) for how the
   pieces are made. A search field on top looks through the whole
@@ -185,11 +190,11 @@ zone). It consists of the app and the packs:
   every installation; the app closes during it. If something fails, the browser can still load the file. **Check for
   updates** in the settings asks at any time and always shows a changelog; the automatic check can be switched off there.
   Nothing else uses the internet.
-* **Packs** - one file per station (`.radiopak`), per podcast (`.podpak`), one with the news (`news.newspak`), one for the soundtrack album (`.playlistpak`) and one per
+* **Packs** - one file per station (`.radiopak`), per podcast (`.podpak`), one with the news (`news.newspak`), one each for the soundtrack album and the jukebox (`.playlistpak`) and one per
   score group (`.scorepak`), made on the PC: in AWC Radio click **Android packs…**, choose a
   folder and write them. Each holds the station's songs in the game's own quality (about 128 kbit/s, not re-encoded), its logo
   and its programme data; about 5.2 GB for all 34 stations (with the DJ's lines) and 0.2 GB for the news. A podcast pack
-  holds the episodes and the cover (0.2 GB together); the five score packs hold the pieces of at least 30 seconds, mixed on
+  holds the episodes and the cover (0.2 GB together); the score packs hold the pieces of at least 30 seconds, mixed on
   the PC (1.8 GB, needs FFmpeg). Copy them all into one folder on the phone and choose that folder in the app. New or changed
   packs are picked up by themselves. The programme and the transitions as in the game need station packs written by version 2.11.0.
 

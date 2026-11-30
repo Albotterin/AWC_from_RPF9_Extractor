@@ -1,13 +1,13 @@
-"""The game's soundtrack album, "Grand Theft Auto VI: The Album (Deluxe Edition)", as far as the game's own files hold
-it: a playlist for the app, in the order of the album, with the album's cover.
+"""Soundtrack album, as far as RPF9 archives hold it: a playlist for the app,
+in the order of the album, with the album's cover.
 
 The track list is the one the stores show. Most of its songs play on the radio stations and are found there by their
 names. A few lie in the archive without a station and without a name; which recording is which was found out by
-comparing the sound with the public 30 second previews of the album, and is noted here by the game's own stream
-numbers. One song only lies inside the mix of The Vault, at a place the game marks. Songs the archive does not hold are
-simply left out. Nothing is decrypted.
+comparing the sound with the public 30 second previews of the album, and is noted here by the stream numbers.
+One song only lies inside the mix of The Vault, at a place marked in the archive. Songs the archive does not hold are
+simply left out.
 
-The cover is not part of this program: it is fetched from the publisher's web page when the playlist is written.
+The cover is not part of this program: it is fetched from the web page when the playlist is written.
 """
 import io
 import os
@@ -15,6 +15,7 @@ import re
 import unicodedata
 import urllib.request
 
+import awc_gamedata as gamedata
 import awc_icons as icons
 
 NAME = "Grand Theft Auto VI: The Album"
@@ -49,10 +50,9 @@ TRACKS = (
 )
 # recordings no station plays: the game's stream numbers (several: layers that sound together). The game's "Windsor Drop"
 # and "Banshee" are shorter than on the album.
-BY_SOUND = {
-    (2, 19): (0x1F314691,), (2, 20): (0x0F89E4A7,), (2, 21): (0x0CE4A454,), (2, 22): (0x1F43EB8A,),
-    (2, 23): (0x0424C938, 0x0CC8DA81, 0x1A96F61D, 0x1FC6007C, 0x1F093F02, 0x1D5BDD88, 0x0C0A652D, 0x07D97F8C),
-}
+# (those on the disc 2 from number 19 on are the music of the menu and the loading screens)
+_MENU = {title: ids for _where, title, _artist, ids in gamedata.MENU_MUSIC}
+BY_SOUND = {(disc, number): _MENU[title] for disc, number, title, _artist in TRACKS if title in _MENU}
 # only inside a mix of the game: (the station, the title of the part there)
 FROM_MIX = {(2, 16): ("The Vault Radio", "Don't Play Around")}
 MIX_NOTE = " (from The Vault's mix)"

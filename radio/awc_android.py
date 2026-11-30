@@ -32,7 +32,8 @@ Pack layout (little endian), read by android/java/org/awctool/radio/Pack.java:
                  a podcast pack (.podpak, same layout) has "stations": [] and
                  "podcasts": [{"name","logo","episodes":[{"k","s","t"?}]}] (in their order; "t": the title)
                  a playlist pack (.playlistpak, same layout) has "stations": [] and
-                 "playlists": [{"name","logo","songs":[{"k","t","a","s"}]}] (the soundtrack, see awc_album)
+                 "playlists": [{"name","logo","songs":[{"k","t","a","s"}]}] (the soundtrack, see awc_album, and
+                 one per jukebox, see awc_gamedata.JUKEBOXES)
                  a score pack (.scorepak, same layout) has "stations": [] and
                  "scores": [{"name","group","pieces":[{"k","g": sub group,"t": title,"s"}]}] (in their order)
 "sig" is a fingerprint of the content: it tells whether an existing file is still up to date.
@@ -70,7 +71,7 @@ NEWS_EXTENSION = ".newspak"
 PLAYLIST_EXTENSION = ".playlistpak"
 NEWS_NAME = "News"
 SCORE_NAMES = {"openworld": "Open World", "mission": "Missions", "compound": "Compounds", "activity": "Activities",
-               "places": "Places"}
+               "places": "Places", "menu": "Menu and Loading Screens"}
 SCORE_MIN = 30.0                            # shorter pieces of the score (transitions, stingers) stay out of the packs
 SCORE_MIX = 2                               # raise when awc_score.render() sounds different: the packs are made anew
 BYTES_PER_SEC = 16200                       # the game's Opus streams are about 129 kbit/s
@@ -198,7 +199,9 @@ def pack_sources(index, rpf="", min_sec=SCORE_MIN):
     if not find_ffmpeg():                                    # some of the album's songs are made with it
         songs = [x for x in songs if not x.get("stems") and not x.get("cut")]
     album = {awc_album.NAME: {"playlist": True, "songs": songs}} if songs else {}
-    return dict(dict(index["stations"], **index.get("podcasts", {})), **album, **news, **score_sources(rpf, min_sec))
+    jukeboxes = {name: {"playlist": True, "songs": j["songs"]} for name, j in index.get("jukeboxes", {}).items()}
+    return dict(dict(index["stations"], **index.get("podcasts", {})), **album, **jukeboxes, **news,
+                **score_sources(rpf, min_sec))
 
 
 def pack_file(name, podcast=False, score="", news=False, playlist=False):

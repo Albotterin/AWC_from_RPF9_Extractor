@@ -122,7 +122,7 @@ is a hash of station and time, the same on PC and phone.
 ## Recordings recognised by their sound
 
 A few recordings have neither a station nor a name in the game's files. `awc_album.py` notes by their stream numbers which
-songs they are (four of Overmono for the soundtrack album, Augustus Pablo's *Ras Menilik Congo (Harp)* on Radio On-U);
+songs they are (Overmono's menu and loading screen music for the soundtrack album, Augustus Pablo's *Ras Menilik Congo (Harp)* on Radio On-U);
 this was found by comparing their sound with public 30 second previews.
 
 ## Places with music
@@ -130,6 +130,13 @@ this was found by comparing their sound with public 30 second previews.
 Station objects that are no radio station give lifts, lobbies, a minigolf course and other places their music. Their
 recordings without a track number are the group **Music in places** of the score (113 recordings in the sample archive);
 the names known from the objects' name hashes (`hidden_radio_muzak`, ...) are used as sub groups, the others are numbered.
+
+## Menu and loading screens
+
+A sound set of the config names music outside the programme: `FrontEndMusic`, the eight stereo layers of *Welcome to
+Leonida* in the main menu, and `LoadingTune`, four recordings for the loading screens (*Banshee*, *Eighty Eight Comet*,
+*Granforma*, *Windsor Drop*). `awc_gamedata.MENU_MUSIC` lists their stream IDs (which recording carries which title was
+found by sound); they form the score group **Menu and loading screens**.
 
 ## Adverts
 
@@ -175,6 +182,10 @@ loud layer (its stream IDs are listed in `awc_gamedata.CLUB_MAIN_LAYERS`) and jo
 
 The station object `radio_mudclub` is a playlist of 20 songs, most of them shared with two radio stations; AWC Radio lists it
 as the Thrillbilly Mud Club (name and logo assigned by the matching internal name).
+
+`rusty_anchor_jukebox` is a track list of the same kind with 5 songs. AWC Radio makes it the On-Demand playlist
+**Rusty Anchor Jukebox**, not a station. One song is named by its stream name (*Working for the Weekend*); no title is
+known for the other four.
 
 One long mix (about 61 minutes) is referenced by no track list; it lies in another part of the archive among short sounds
 with the same property and is left in "Clubmixes".

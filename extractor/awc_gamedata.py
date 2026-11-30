@@ -76,6 +76,21 @@ VENUE_PLAYLISTS = (("radio_mudclub", "Thrillbilly Mud Club"),)
 # A club sound can have three layers that play together in the game: the DJ set itself and the quiet rest of the room.
 # The set is the loud layer; these are its stream IDs (found by measuring the layers).
 CLUB_MAIN_LAYERS = frozenset((0x0582dfac, 0x0dbfce2a, 0x16b32680, 0x01ae6157, 0x1d7ca6cc))
+# jukeboxes of places that play songs of their own, in the order of the track list "core.radiostation.<name>_music":
+# (track list name, name of the playlist)
+JUKEBOXES = (("rusty_anchor_jukebox", "Rusty Anchor Jukebox"),)
+# a song whose title is not known: it needs one and an artist, or the app does not list it as a song
+UNNAMED_SONG, UNKNOWN_ARTIST = "Unnamed song %d", "Unknown artist"
+# what plays in the main menu and on the loading screens (the config's sound set "FrontEndMusic" and "LoadingTune"):
+# (where, title, artist, stream IDs - several are layers that sound together)
+MENU_MUSIC = (
+    ("Main menu", "Welcome to Leonida", "Overmono",
+     (0x0424C938, 0x0CC8DA81, 0x1A96F61D, 0x1FC6007C, 0x1F093F02, 0x1D5BDD88, 0x0C0A652D, 0x07D97F8C)),
+    ("Loading screens", "Banshee", "Overmono", (0x1F43EB8A,)),
+    ("Loading screens", "Eighty Eight Comet", "Overmono", (0x0CE4A454,)),
+    ("Loading screens", "Granforma", "Overmono", (0x1F314691,)),
+    ("Loading screens", "Windsor Drop", "Overmono", (0x0F89E4A7,)),
+)
 # the podcasts: the track list "core.radiostation.podcast_<name>_talk" holds the episodes in their order
 PODCASTS = (("drunk_kings", "Drunk Kings"), ("final_act", "Final Act"), ("fmm", "Fuck Marry Murder"),
             ("safetrap", "The Safe Trap"), ("vice_city_true_stories", "Vice City True Stories"))
@@ -463,6 +478,11 @@ def hits(game):
 # ------------------------------------------------------------------------------------------------ podcasts
 def parse_podcasts(files):
     """-> {podcast name: [(bank hash, stream hash) per episode, in order]}."""
+    return _list_waves(files, [("core.radiostation.podcast_%s_talk" % key, name) for key, name in PODCASTS])
+
+
+def _list_waves(files, lists):
+    """-> {name: [(bank hash, stream hash)]} of the tracks of the track lists [(list name, name)], in their order."""
     metas, game = _game_file(files)
     if game is None:
         return {}
@@ -484,8 +504,8 @@ def parse_podcasts(files):
                 walk(game.hash_at(_u32(d, 76 + 4 * k)), seen, out)
 
     found = {}
-    for key, name in PODCASTS:
-        walk(joaat("core.radiostation.podcast_%s_talk" % key), set(), found.setdefault(name, []))
+    for list_name, name in lists:
+        walk(joaat(list_name), set(), found.setdefault(name, []))
     probe = [h for hs in found.values() for h in hs]
     if not probe:
         return {}
@@ -504,6 +524,41 @@ def read_podcasts(path):
         return parse_podcasts(config_files(path))
     except (struct.error, IndexError, zlib.error) as e:
         raise ValueError("audio config not understood: %s" % e) from e
+
+
+def read_jukeboxes(path):
+    """{playlist name: [(bank hash, stream hash)]} of the jukeboxes in the archive at `path`. Raises OSError /
+    ValueError."""
+    try:
+        return _list_waves(config_files(path), [("core.radiostation.%s_music" % key, name) for key, name in JUKEBOXES])
+    except (struct.error, IndexError, zlib.error) as e:
+        raise ValueError("audio config not understood: %s" % e) from e
+
+
+def build_jukeboxes(items, jukeboxes, found):
+    """-> {playlist name: {"songs": [track]}} from the result of read_jukeboxes(): the songs that are among the scanned
+    banks, named by the credits list where it knows them (`found`: {stream id: (title, artist, station)}), else
+    numbered."""
+    by_id = {}
+    for it in items:
+        if not it.get("cues"):
+            for s in it["streams"]:
+                by_id.setdefault(s["id"] & STREAM_ID_MASK, (it, s))
+    out = {}
+    for name, waves in jukeboxes.items():
+        songs, unnamed = [], 0
+        for wave in dict.fromkeys(waves):
+            hit = by_id.get(wave[1] & STREAM_ID_MASK)
+            if not hit or hit[1]["sec"] < SONG_MIN:
+                continue
+            known = found.get(hit[1]["id"])
+            if not known:
+                unnamed += 1
+                known = (UNNAMED_SONG % unnamed, UNKNOWN_ARTIST)
+            songs.append(_track(*hit, known[0], known[1]))
+        if songs:
+            out[name] = {"songs": songs}
+    return out
 
 
 def build_podcasts(items, podcasts):
