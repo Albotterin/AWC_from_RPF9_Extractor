@@ -37,7 +37,7 @@ import awc_core as core
 import awc_gamedata as gamedata
 from awc_names import STREAM_ID_MASK
 
-VERSION = 5                                  # of the cached catalog
+VERSION = 6                                  # of the cached catalog
 RATE = 48000
 FRAME = 4                                    # bytes of a decoded stereo frame (16 bit)
 BANK_FLAGS = (0xFF21, 0xFF61)
@@ -264,9 +264,11 @@ def find_banks(path, wanted, progress=None, cancel=None):
                                     continue
                                 g.seek(at + fmt[0])
                                 form = g.read(30)
-                                samples, rate, codec, channels = _u32(form, 0), struct.unpack_from("<H", form, 8)[0], form[28], form[29]
+                                samples, rate, headroom, codec, channels = (
+                                    _u32(form, 0), struct.unpack_from("<H", form, 8)[0],
+                                    struct.unpack_from("<h", form, 10)[0], form[28], form[29])
                                 if codec == 0x0B and rate == RATE and channels in (1, 2):
-                                    streams.append((sid, at + data[0], data[1], samples // channels, channels))
+                                    streams.append((sid, at + data[0], data[1], samples // channels, channels, headroom))
                             if streams:
                                 out.append((at, streams))
                 i = buf.find(b"ADAT", i + 1)
@@ -281,8 +283,8 @@ def locate(waves, banks):
     by the streams it holds (several banks can hold a stream of the same ID)."""
     holders = collections.defaultdict(list)
     for at, streams in banks:
-        for sid, data, size, frames, channels in streams:
-            holders[sid & STREAM_ID_MASK].append((at, (data, size, frames, channels)))
+        for sid, data, size, frames, channels, headroom in streams:
+            holders[sid & STREAM_ID_MASK].append((at, (data, size, frames, channels, headroom)))
     votes = collections.defaultdict(collections.Counter)
     for bank, stream in waves:
         for at, _src in holders.get(stream & STREAM_ID_MASK, ()):
@@ -357,14 +359,14 @@ def _adopt(sections, open_world, found):
 def _section_data(sec, places):
     """The section with its audio as a part of a piece, or None if none of it is there.
 
-    A clip entry is [data position, data size, frames, channels, loop, layer, from second, until second (0: open)]."""
+    A clip entry is [data position, data size, frames, channels, loop, layer, from second, until second (0: open), headroom]."""
     beat = 60.0 / sec["bpm"]
     clips = []
     for c in sec["clips"]:
         src = places.get(c["wave"])
         if src:
             clips.append([src[0], src[1], src[2], src[3], int(c["loop"]), c["stem"], round(c["from"] * beat, 4),
-                          round(c["until"] * beat, 4) if c["until"] else 0])
+                          round(c["until"] * beat, 4) if c["until"] else 0, src[4]])
     if sec["follow"]:
         seconds = sec["follow"][0] * beat
         clips = [c for c in clips if c[6] < seconds]
@@ -388,16 +390,31 @@ def timeline(parts):
             begin = starts[i] + c[6]
             if c[4]:                                             # a loop fills its time in the section
                 length = starts[i] + min(c[7] or part["sec"], part["sec"]) - begin
-            else:                                                # played once: until its end, or the layer gets news
+            else:                                                # played once: until its end, or a later section plays a new clip on this layer
                 length = c[2] / float(RATE)
                 if c[7]:
                     length = min(length, c[7] - c[6])
-                later = next((starts[j] for j in range(i + 1, len(parts)) if c[5] in parts[j]["listed"]), None)
+                later = next((starts[j] + nc[6] for j in range(i + 1, len(parts))
+                              for nc in parts[j]["clips"] if nc[5] == c[5]), None)
                 if later is not None:
                     length = min(length, later - begin)
             if length > 0.001 and c[2]:
                 out.append((begin, length, c))
-    return out, max([0.0] + [b + n for b, n, _c in out])
+    # Coalesce contiguous identical looping clips on the same stem across section boundaries
+    # so polymetric loops run seamlessly without resetting to sample 0.
+    merged, last_loop = [], {}
+    for begin, length, c in out:
+        if c[4]:
+            key = (c[5], c[0])
+            idx = last_loop.get(key)
+            if idx is not None:
+                pb, pl, pc = merged[idx]
+                if abs((pb + pl) - begin) < 0.01:
+                    merged[idx] = (pb, (begin + length) - pb, pc)
+                    continue
+            last_loop[key] = len(merged)
+        merged.append((begin, length, c))
+    return merged, max([0.0] + [b + n for b, n, _c in merged])
 
 
 def _order(piece):
@@ -517,7 +534,7 @@ def _copy(path, piece, out, ffmpeg, cancel, tags):
         if len(layers) > 1:
             cmd = [ffmpeg, "-v", "error", "-y"] + [x for i in layers for x in ("-i", parts[i])]
             cmd += ["-filter_complex",
-                    "amix=inputs=%d:duration=longest:normalize=0,alimiter=limit=0.89:level=disabled" % len(layers)]
+                    "amix=inputs=%d:duration=longest:normalize=0,volume=-3dB,alimiter=limit=0.95:level=disabled" % len(layers)]
             done = os.path.join(work, "out.opus")
             _run(cmd + ["-c:a", "libopus", "-b:a", "160k"] + extra + ["-f", "ogg", done], cancel)
         elif extra and ffmpeg:
@@ -593,11 +610,12 @@ def find_ffmpeg():
     return shutil.which("ffmpeg")
 
 
-def _write_stream(rpf, position, size, out):
-    """One bank stream as an Ogg Opus file (the packets 1:1)."""
+def _write_stream(rpf, position, size, out, headroom=0):
+    """One bank stream as an Ogg Opus file (the packets 1:1), applying 0x76 headroom attenuation via OpusHead output_gain."""
     rpf.seek(position)
     data = rpf.read(size)
-    writer = core.OggOpusWriter(out, 0x5343, RATE)
+    gain_q78 = max(-32768, min(32767, int(round(-headroom / 100.0 * 256.0)))) if headroom else 0
+    writer = core.OggOpusWriter(out, 0x5343, RATE, output_gain=gain_q78)
     try:
         for unit in range(0, len(data), UNIT):
             block = data[unit:unit + UNIT]
@@ -674,15 +692,15 @@ def render(path, piece, out, ffmpeg=None, cancel=None, tags=None, bitrate=BITRAT
     os.makedirs(folder, exist_ok=True)
     work = tempfile.mkdtemp(prefix=".score_", dir=folder)
     try:
-        sources = {}                                             # data position -> (number, size, frames)
+        sources = {}                                             # data position -> (number, size, frames, headroom)
         for part in piece["parts"]:
             for c in part["clips"]:
-                sources.setdefault(c[0], (len(sources), c[1], c[2]))
+                sources.setdefault(c[0], (len(sources), c[1], c[2], c[8] if len(c) >= 9 else 0))
         _need_space(work, FRAME * sum(v[2] for v in sources.values()))
         with open(path, "rb") as rpf:
-            for position, (i, size, _frames) in sources.items():
+            for position, (i, size, _frames, headroom) in sources.items():
                 _cancelled(cancel)
-                _write_stream(rpf, position, size, os.path.join(work, "w%d.opus" % i))
+                _write_stream(rpf, position, size, os.path.join(work, "w%d.opus" % i), headroom=headroom)
         for first in range(0, len(sources), 40):                  # in batches: a command line has a limit
             batch = range(first, min(first + 40, len(sources)))
             decode = [ffmpeg, "-v", "error", "-y"]
@@ -693,7 +711,7 @@ def render(path, piece, out, ffmpeg=None, cancel=None, tags=None, bitrate=BITRAT
             _run(decode, cancel)
         @functools.lru_cache(maxsize=48)                          # some pieces use hundreds of recordings
         def audio(position):
-            i, _size, frames = sources[position]
+            i, _size, frames, _hr = sources[position]
             with open(os.path.join(work, "w%d.pcm" % i), "rb") as fh:
                 data = fh.read(FRAME * frames)                   # the exact length: the packets cover a little more
             return data + bytes(FRAME * frames - len(data))
@@ -738,7 +756,7 @@ def render(path, piece, out, ffmpeg=None, cancel=None, tags=None, bitrate=BITRAT
         mix = [ffmpeg, "-v", "error", "-y"]
         for i in range(len(lanes)):
             mix += ["-f", "s16le", "-ar", str(RATE), "-ac", "2", "-i", os.path.join(work, "l%d.pcm" % i)]
-        chain = "volume=-3dB,alimiter=limit=0.8:level=disabled"      # headroom: the encoder overshoots a little
+        chain = "volume=-3dB,alimiter=limit=0.95:level=disabled"     # headroom: -0.45 dBFS safety ceiling for Opus overshoot
         if len(lanes) > 1:
             chain = "".join("[%d:a]" % i for i in range(len(lanes))) + "amix=inputs=%d:normalize=0:duration=longest," % len(lanes) + chain
         mix += ["-filter_complex", chain, "-t", "%.4f" % seconds, "-c:a", "libopus", "-b:a", bitrate, "-ar", str(RATE)]

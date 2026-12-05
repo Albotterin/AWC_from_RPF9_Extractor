@@ -73,7 +73,7 @@ NEWS_NAME = "News"
 SCORE_NAMES = {"openworld": "Open World", "mission": "Missions", "compound": "Compounds", "activity": "Activities",
                "places": "Places", "menu": "Menu and Loading Screens"}
 SCORE_MIN = 30.0                            # shorter pieces of the score (transitions, stingers) stay out of the packs
-SCORE_MIX = 2                               # raise when awc_score.render() sounds different: the packs are made anew
+SCORE_MIX = 3                               # raise when awc_score.render() sounds different: the packs are made anew
 BYTES_PER_SEC = 16200                       # the game's Opus streams are about 129 kbit/s
 
 
