@@ -36,6 +36,7 @@ import awc_names as names  # noqa: E402
 import awc_score as score  # noqa: E402
 import awc_speech as speech  # noqa: E402
 import awc_texts as texts  # noqa: E402
+import awc_theme as theme  # noqa: E402
 from awc_core import AwcError, AwcFile, AwcRef  # noqa: E402
 from awc_i18n import LANGUAGES, tr  # noqa: E402
 
@@ -184,6 +185,11 @@ class App(tk.Tk):
 
         self._build()
         self.retranslate()
+        saved_theme = awc_i18n.get_setting("theme", "system")
+        if saved_theme not in theme.THEMES:
+            saved_theme = "system"
+        self.theme_box.current(theme.THEMES.index(saved_theme))
+        theme.apply(self, saved_theme)
         self.protocol("WM_DELETE_WINDOW", self._close)
         self.after(100, self._poll)
         self.after(200, self._tick)
@@ -221,6 +227,9 @@ class App(tk.Tk):
         idx = self.fmt.current()
         self.fmt.config(values=[tr("fmt_" + f) for f in FORMAT_IDS])
         self.fmt.current(idx if idx >= 0 else 0)
+        tidx = self.theme_box.current()
+        self.theme_box.config(values=[tr("theme_" + t) for t in theme.THEMES])
+        self.theme_box.current(tidx if tidx >= 0 else 0)
         self._set_play_btn()
         self.status.config(text=tr(self._status[0], **self._status[1]))
         if self.cur:
@@ -330,6 +339,12 @@ class App(tk.Tk):
         awc_i18n.save_lang(code)
         self.retranslate()
 
+    def change_theme(self, _e=None):
+        idx = self.theme_box.current()
+        mode = theme.THEMES[idx if 0 <= idx < len(theme.THEMES) else 0]
+        awc_i18n.set_setting("theme", mode)
+        theme.apply(self, mode)
+
     # ------------------------------------------------------------------ GUI
     def _build(self):
         pad = {"padx": 8, "pady": 4}
@@ -345,12 +360,17 @@ class App(tk.Tk):
         ttk.Separator(top, orient="vertical").pack(side="left", fill="y", padx=10)
         self._reg(ttk.Button(top, command=self.open_score), "text", "btn_score").pack(side="left")
         self._reg(ttk.Button(top, command=self.open_archive), "text", "btn_rpf").pack(side="left", padx=(6, 0))
-        # language switch (right side)
+        # language and theme switches (right side)
         self.lang_box = ttk.Combobox(top, values=list(LANGUAGES.values()), state="readonly", width=10)
         self.lang_box.current(list(LANGUAGES).index(awc_i18n.get_lang()))
         self.lang_box.pack(side="right")
         self.lang_box.bind("<<ComboboxSelected>>", self.change_language)
-        self._reg(ttk.Label(top), "text", "lbl_language").pack(side="right", padx=(12, 4))
+        self._reg(ttk.Label(top), "text", "lbl_language").pack(side="right", padx=(10, 4))
+        self.theme_box = ttk.Combobox(top, values=[tr("theme_" + t) for t in theme.THEMES], state="readonly", width=8)
+        self.theme_box.current(0)
+        self.theme_box.pack(side="right")
+        self.theme_box.bind("<<ComboboxSelected>>", self.change_theme)
+        self._reg(ttk.Label(top), "text", "lbl_theme").pack(side="right", padx=(10, 4))
         self.lbl_count = ttk.Label(top, text="")
         self.lbl_count.pack(side="right", padx=8)
 
@@ -402,7 +422,8 @@ class App(tk.Tk):
         self.lbl_time.pack(side="left", padx=6)
         self.seek = ttk.Scale(row, from_=0, to=1, orient="horizontal")
         self.seek.pack(side="left", fill="x", expand=True)
-        self.seek.bind("<ButtonPress-1>", lambda e: setattr(self, "dragging", True))
+        self.seek.bind("<ButtonPress-1>", self._seek_press)
+        self.seek.bind("<B1-Motion>", self._seek_drag)
         self.seek.bind("<ButtonRelease-1>", self._seek_release)
         self._reg(ttk.Label(row), "text", "lbl_volume").pack(side="left", padx=(12, 4))
         self.vol = ttk.Scale(row, from_=0, to=100, orient="horizontal", length=110)
@@ -894,6 +915,11 @@ class App(tk.Tk):
                 if category == "speech":                        # intros, outros, links; by song and take
                     rank = {"intro": 0, "outro": 1, "to_ads": 2, "to_news": 3, "": 4}
                     entries = sorted(entries, key=lambda e: (rank[e[2]], not e[3], e[3], e[4][0], self.refs[e[0]].base, e[1]))
+                elif category == "music":                       # songs sorted alphabetically by Artist – Title
+                    entries = sorted(entries, key=lambda e: (
+                        (0, e[3], e[4], "") if e[2] == "part" else
+                        (1, self._station_label(category, 0, e).lower(), [], "")
+                    ) + (self.refs[e[0]].base, e[1]))
                 else:                                           # talk shows by episode and part, the rest as stored
                     entries = sorted(entries, key=lambda e: ((0, e[3], e[4]) if e[2] == "part" else (1, "", []))
                                      + (self.refs[e[0]].base, e[1]))
@@ -1018,6 +1044,7 @@ class App(tk.Tk):
         m.add_command(label=tr("ctx_rename"), command=lambda: self.rename_group(iid))
         if self._gname(self.nodes[iid][1][0], self.nodes[iid][1][1]):
             m.add_command(label=tr("ctx_clear_name"), command=lambda: self.rename_group(iid, clear=True))
+        theme.style_menu(m)
         m.tk_popup(e.x_root, e.y_root)
 
     def rename_group(self, iid, clear=False):
@@ -1065,6 +1092,7 @@ class App(tk.Tk):
         ttk.Button(row, text=tr("btn_cancel"), command=dlg.destroy).pack(side="left", padx=4)
         dlg.bind("<Return>", ok)
         dlg.bind("<Escape>", lambda _e: dlg.destroy())
+        theme.style_window(dlg)
         cb.focus_set()
         dlg.grab_set()
         self.wait_window(dlg)
@@ -1813,16 +1841,32 @@ class App(tk.Tk):
         self._set_play_btn()
         self._update_ui()
 
-    def _seek_release(self, _e):
+    def _seek_press(self, e):
+        self.dragging = True
+        return self._seek_drag(e)
+
+    def _seek_drag(self, e):
+        w = max(1, self.seek.winfo_width())
+        frac = max(0.0, min(1.0, e.x / float(w)))
+        self.seek.set(frac)
+        if self.duration > 0:
+            self.lbl_time.config(text="%s / %s" % (fmt_time(frac * self.duration), fmt_time(self.duration)))
+        return "break"
+
+    def _seek_release(self, e):
         self.dragging = False
         if self.cur is None or self.duration <= 0:
-            return
-        target = float(self.seek.get()) * self.duration
+            return "break"
+        w = max(1, self.seek.winfo_width())
+        frac = max(0.0, min(1.0, e.x / float(w)))
+        self.seek.set(frac)
+        target = frac * self.duration
         self.pos = target
         if self.playing:
             self._start_ffplay(target)
         else:
             self._update_ui()
+        return "break"
 
     def _vol_release(self, _e):
         if self.playing:
