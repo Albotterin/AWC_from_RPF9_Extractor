@@ -67,6 +67,7 @@ class ScoreWindow(tk.Toplevel):
         self.pieces = []
         self.nodes = {}                    # tree row -> [pieces under it]
         self.proc = None
+        self._wipe_stale_previews()
         self.preview = tempfile.mkdtemp(prefix="awcscore_")
         self.wanted = None                 # the piece that should play when it is mixed
         self.archive = tk.StringVar(value=default_archive(app))
@@ -231,6 +232,19 @@ class ScoreWindow(tk.Toplevel):
                 self.q.put(("error", str(e)))
         threading.Thread(target=run, daemon=True).start()
 
+    def _wipe_stale_previews(self):
+        """Remove leftover preview directories from previous runs so playback is always fresh."""
+        outdir = self.app.outdir.get().strip()
+        if outdir:
+            shutil.rmtree(os.path.join(outdir, ".score_preview"), ignore_errors=True)
+        tmp = tempfile.gettempdir()
+        try:
+            for name in os.listdir(tmp):
+                if name.startswith("awcscore_"):
+                    shutil.rmtree(os.path.join(tmp, name), ignore_errors=True)
+        except OSError:
+            pass
+
     def read(self, force=False):
         path = self.archive.get().strip()
         if self.busy:
@@ -238,6 +252,11 @@ class ScoreWindow(tk.Toplevel):
         if not os.path.isfile(path):
             self.status.config(text=tr("score_pick"))
             return
+        if force:
+            self.stop()
+            shutil.rmtree(self.preview, ignore_errors=True)
+            self._wipe_stale_previews()
+            self.preview = tempfile.mkdtemp(prefix="awcscore_")
         self.status.config(text=tr("score_reading"))
 
         def job():
