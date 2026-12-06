@@ -74,6 +74,7 @@ SCORE_NAMES = {"openworld": "Open World", "mission": "Missions", "compound": "Co
                "places": "Places", "menu": "Menu and Loading Screens"}
 SCORE_MIN = 30.0                            # shorter pieces of the score (transitions, stingers) stay out of the packs
 SCORE_MIX = 3                               # raise when awc_score.render() sounds different: the packs are made anew
+RADIO_AUDIO = 2                             # raise when radio/podcast/news audio extraction changes (2: AWC headroom via OpusHead)
 BYTES_PER_SEC = 16200                       # the game's Opus streams are about 129 kbit/s
 
 
@@ -283,7 +284,7 @@ def signature(name, st, index):
     logo = b"" if "news_items" in st else _logo(name)
     sources = [[(index["items"].get(str(base)) or {}).get("length"), base, i] for tr in all_tracks(st)
                for base, i in tr.get("parts") or [(tr["base"], tr["idx"])]]
-    h = hashlib.sha1(json.dumps([VERSION, station_entry(name, st, bool(logo)), sources], sort_keys=True,
+    h = hashlib.sha1(json.dumps([VERSION, RADIO_AUDIO, station_entry(name, st, bool(logo)), sources], sort_keys=True,
                                 ensure_ascii=False).encode("utf-8"))
     h.update(logo)
     return h.hexdigest()
