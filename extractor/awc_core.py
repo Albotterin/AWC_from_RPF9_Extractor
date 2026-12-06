@@ -163,6 +163,7 @@ class AwcStream:
 
 
 MUSIC_FLAGS = 0x25      # low byte of the header flags of a multichannel (music) AWC
+MAX_AWC_HEADER = 4 << 20  # accept large ADAT headers past 64 KiB (up to 4 MiB)
 
 
 def _chunk_places(head, flags, count, info_off):
@@ -179,16 +180,19 @@ class AwcFile:
     """An AWC file: either a standalone file or a slice (base/length) inside a larger
     file, e.g. an RPF archive."""
 
-    def __init__(self, path, base=0, length=None, name=None):
+    def __init__(self, path, base=0, length=None, name=None, fh=None, file_size=None):
         self.path = path
         self.base = base
-        total = os.path.getsize(path)
+        total = os.path.getsize(path) if file_size is None else file_size
         self.size = (total - base) if length is None else min(length, total - base)
         self.name = name or os.path.basename(path)
         self.streams = []
         self.tid = None      # track number of a standalone track (one trackid event)
         self.cues = []       # [(seconds, track number)] of a mix (two or more trackid events)
-        self._parse()
+        if fh is not None:
+            self._parse_handle(fh)
+        else:
+            self._parse()
 
     @property
     def key(self):
@@ -197,43 +201,47 @@ class AwcFile:
     # -- header ---------------------------------------------------------------
     def _parse(self):
         with open(self.path, "rb") as f:
-            f.seek(self.base)
-            hdr = f.read(0x10)
-            if len(hdr) < 0x10 or hdr[:4] != b"ADAT":
-                raise AwcError(tr("err_not_awc"))
-            _magic, _ver, flags, count, info_off = struct.unpack("<4sHHII", hdr)
-            if info_off < 0x10 or info_off > 0x10000:
-                raise AwcError(tr("err_header"))
-            f.seek(self.base)
-            head = f.read(info_off)
-            for places in _chunk_places(head, flags, count, info_off):
-                chunks = {}
-                for i in places:
-                    v = struct.unpack_from("<Q", head, i)[0]
-                    tag = v >> 56
-                    off = v & 0xFFFFFFF
-                    size = (v >> 28) & 0xFFFFFFF
-                    if tag in BLOCK_CHUNK_TAGS and off >= info_off and off < self.size + 0x10000000:
-                        chunks.setdefault(tag, (off, size))
-                if 0x48 in chunks and 0x55 in chunks:
-                    break
-            else:
-                raise AwcError(tr("err_not_music"))
-            f.seek(self.base + chunks[0x48][0])
-            fmt = f.read(chunks[0x48][1])
-            self.block_count, self.block_size, nch = struct.unpack_from("<III", fmt, 0)
-            if nch == 0 or nch > 32 or self.block_size == 0:
-                raise AwcError(tr("err_format_chunk"))
-            self.data_off = chunks[0x55][0]
-            self.data_size = min(chunks[0x55][1], self.size - self.data_off)
-            for c in range(nch):
-                sid, samples, _headroom, sps, codec = struct.unpack_from("<IIhHB", fmt, 12 + 16 * c)
-                self.streams.append(AwcStream(c, sid, sps, codec))
-                self.streams[-1].header_samples = samples
-            self.n_blocks = (self.data_size + self.block_size - 1) // self.block_size
-            self.truncated = self.data_size < chunks[0x55][1]
-            self._estimate(f)
-            self._read_cues(f, chunks.get(0xBD))
+            self._parse_handle(f)
+
+    def _parse_handle(self, f):
+        f.seek(self.base)
+        hdr = f.read(0x10)
+        if len(hdr) < 0x10 or hdr[:4] != b"ADAT":
+            raise AwcError(tr("err_not_awc"))
+        _magic, _ver, flags, count, info_off = struct.unpack("<4sHHII", hdr)
+        if info_off < 0x10 or info_off > min(MAX_AWC_HEADER, self.size):
+            raise AwcError(tr("err_header"))
+        head = hdr + f.read(info_off - 0x10)
+        if len(head) < info_off:
+            raise AwcError(tr("err_header"))
+        for places in _chunk_places(head, flags, count, info_off):
+            chunks = {}
+            for i in places:
+                v = struct.unpack_from("<Q", head, i)[0]
+                tag = v >> 56
+                off = v & 0xFFFFFFF
+                size = (v >> 28) & 0xFFFFFFF
+                if tag in BLOCK_CHUNK_TAGS and off >= info_off and off < self.size + 0x10000000:
+                    chunks.setdefault(tag, (off, size))
+            if 0x48 in chunks and 0x55 in chunks:
+                break
+        else:
+            raise AwcError(tr("err_not_music"))
+        f.seek(self.base + chunks[0x48][0])
+        fmt = f.read(chunks[0x48][1])
+        self.block_count, self.block_size, nch = struct.unpack_from("<III", fmt, 0)
+        if nch == 0 or nch > 32 or self.block_size == 0:
+            raise AwcError(tr("err_format_chunk"))
+        self.data_off = chunks[0x55][0]
+        self.data_size = min(chunks[0x55][1], self.size - self.data_off)
+        for c in range(nch):
+            sid, samples, _headroom, sps, codec = struct.unpack_from("<IIhHB", fmt, 12 + 16 * c)
+            self.streams.append(AwcStream(c, sid, sps, codec))
+            self.streams[-1].header_samples = samples
+        self.n_blocks = (self.data_size + self.block_size - 1) // self.block_size
+        self.truncated = self.data_size < chunks[0x55][1]
+        self._estimate(f)
+        self._read_cues(f, chunks.get(0xBD))
 
     def _read_cues(self, f, chunk):
         if not chunk or chunk[1] < 16 or chunk[1] > 0x100000 or chunk[0] + chunk[1] > self.size:
@@ -296,11 +304,12 @@ class AwcFile:
                 if any(e < 0 or e > 4096 for e in ents):
                     break  # corrupt block (e.g. truncated file)
                 pos = ((0x18 * nch + 4 * sum(ents)) + 0x7FF) & ~0x7FF
+                mv = memoryview(blk)
                 for c in range(nch):
                     if c in writers:
                         w = writers[c]
                         for e in range(ents[c]):
-                            ent = blk[pos + e * 0x800: pos + (e + 1) * 0x800]
+                            ent = mv[pos + e * 0x800: pos + (e + 1) * 0x800]
                             p = 0
                             while p + 2 <= len(ent):
                                 n = struct.unpack_from("<H", ent, p)[0]
@@ -371,11 +380,14 @@ SCAN_CHUNK = 64 * 1024 * 1024
 def _probe_adat(g, pos, container_size):
     """Check whether an AWC header starts at pos. Returns dict(length) or None."""
     g.seek(pos)
-    head = g.read(0x10000)
-    if len(head) < 0x20 or head[:4] != b"ADAT":
+    hdr = g.read(0x10)
+    if len(hdr) < 0x10 or hdr[:4] != b"ADAT":
         return None
-    ver, flags, n, info_off = struct.unpack_from("<HHII", head, 4)
-    if ver != 1 or not (1 <= n <= 65536) or not (0x10 <= info_off <= 0xFFF0):
+    ver, flags, n, info_off = struct.unpack_from("<HHII", hdr, 4)
+    if ver != 1 or not (1 <= n <= 65536) or not (0x10 <= info_off <= min(MAX_AWC_HEADER, container_size - pos)):
+        return None
+    head = hdr + g.read(info_off - 0x10)
+    if len(head) < 0x20:
         return None
     for places in _chunk_places(head, flags, n, min(info_off, len(head))):
         end, found = 0, set()
@@ -419,6 +431,7 @@ def scan_container(path, progress=None, cancel=None):
             buf = f.read(SCAN_CHUNK)
             if not buf:
                 break
+            jumped = False
             i = buf.find(b"ADAT")
             while i != -1:
                 a = pos + i
@@ -427,13 +440,26 @@ def scan_container(path, progress=None, cancel=None):
                     info = _probe_adat(g, a, size)
                     if info is not None:
                         total += 1
+                        length = info.get("length")
+                        awc = None
                         try:
-                            awc = AwcFile(path, a, info["length"], "%s_%d_at_%016X" % (base_name, total, a))
+                            awc = AwcFile(path, a, length, "%s_%d_at_%016X" % (base_name, total, a),
+                                          fh=g, file_size=size)
                             items.append(item_from_awc(awc, total))
                         except (AwcError, struct.error, OSError, ValueError):
                             pass  # SFX/speech AWC or corrupt -> not a music stream
+                        if awc is not None and isinstance(awc.size, int) and awc.size > 4:
+                            last_hit = a + awc.size - 1
+                            next_at = a + awc.size
+                            if next_at >= pos + len(buf):
+                                pos = next_at
+                                jumped = True
+                                break
+                            i = buf.find(b"ADAT", next_at - pos)
+                            continue
                 i = buf.find(b"ADAT", i + 1)
-            pos += max(1, len(buf) - 3)
+            if not jumped:
+                pos += max(1, len(buf) - 3)
             if progress:
                 progress(min(1.0, pos / float(size)), len(items), total)
     return items, total
