@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from tkinter import filedialog, messagebox, ttk
 
 import awc_score as score
+import awc_theme as theme
 from awc_i18n import tr
 
 try:
@@ -73,6 +74,7 @@ class ScoreWindow(tk.Toplevel):
         self.search = tk.StringVar()
         self.minsec = tk.StringVar(value=str(int(score_min())))
         self._build()
+        theme.style_window(self)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.after(150, self._poll)
         if self.archive.get():
